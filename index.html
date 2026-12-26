@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05070c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 3.5 34 8.6v10.1c0 8.3-5.6 14.2-14 17.8-8.4-3.6-14-9.5-14-17.8V8.6L20 3.5Z' fill='%23071020' stroke='%237eeaff' stroke-width='2.4'/%3E%3Cpath d='M11.5 20.5h3.2l2.1-6.2 3.2 12 2.4-8.3 1.7 4.2h4.4' fill='none' stroke='%237eeaff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>FakeGuard — AI 음성 딥페이크·보이스피싱 탐지</title>
+<meta name="description" content="FakeGuard는 AI가 만든 딥페이크 목소리와 보이스피싱 의심 음성을 주파수·배경음·리듬 패턴으로 분석해 0~100% 위험도와 근거를 즉시 보여 주는 브라우저 기반 1차 판별 엔진입니다.">
+<style>
+/* ==========================================================================
+   FakeGuard v0.1 — design tokens
+   ========================================================================== */
+:root{
+  --bg:#05070c;
+  --bg-soft:#080c15;
+  --panel:rgba(13,20,34,.82);
+  --panel-2:rgba(8,13,24,.78);
+  --line:rgba(120,160,220,.14);
+  --line-2:rgba(130,190,255,.24);
+  --text:#eef4ff;
+  --muted:#93a3bd;
+  --dim:#64748f;
+  --cyan:#39d5ff;
+  --cyan-2:#7eeaff;
+  --blue:#5b7cfa;
+  --green:#2fe3a1;
+  --amber:#ffb547;
+  --red:#ff4d6d;
+  --radius:20px;
+  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Mono", "Roboto Mono", ui-monospace, "Noto Sans Mono CJK KR", monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+section[id]{scroll-margin-top:84px}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+  font-size:16px;line-height:1.6;letter-spacing:-0.01em;word-break:keep-all;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 78% -8%, rgba(57,213,255,.13), transparent 60%),
+    radial-gradient(760px 520px at 4% 10%, rgba(91,124,250,.11), transparent 62%),
+    radial-gradient(700px 700px at 50% 108%, rgba(47,227,161,.05), transparent 60%),
+    var(--bg);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.75;
+  background-image:
+    linear-gradient(rgba(120,165,230,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,165,230,.045) 1px, transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 62% at 50% 0%, #000 15%, transparent 78%);
+          mask-image:radial-gradient(ellipse 90% 62% at 50% 0%, #000 15%, transparent 78%);
+}
+img,svg,canvas{max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+::selection{background:rgba(57,213,255,.32)}
+.container{width:min(1200px, calc(100% - 48px));margin-inline:auto}
+.hidden{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mono{font-family:var(--mono)}
+
+/* focus ring */
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:8px}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:48px;padding:0 22px;border-radius:12px;border:1px solid transparent;
+  font-weight:700;font-size:15px;letter-spacing:-0.01em;cursor:pointer;white-space:nowrap;
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease, filter .18s ease;
+}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{
+  color:#031018;background:linear-gradient(135deg,#63e7ff 0%,#5f8cff 100%);
+  box-shadow:0 10px 34px rgba(70,170,255,.28), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 14px 40px rgba(70,170,255,.38)}
+.btn.btn-primary, .nav a.btn-primary, .nav a.btn-primary:hover, .mobile-nav a.btn-primary{color:#031018}
+.btn-ghost{
+  color:var(--text);background:rgba(255,255,255,.025);border-color:rgba(140,195,255,.26);
+}
+.btn-ghost:hover{border-color:rgba(110,225,255,.6);background:rgba(57,213,255,.07)}
+.btn-sm{height:38px;padding:0 16px;font-size:13.5px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;filter:none}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+.site-header{
+  position:sticky;top:0;z-index:60;height:68px;display:flex;align-items:center;
+  background:rgba(5,7,12,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(120,160,220,.1);
+}
+.header-inner{display:flex;align-items:center;gap:28px;width:min(1200px, calc(100% - 48px));margin-inline:auto}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand-mark{width:34px;height:34px;display:block}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:-0.03em}
+.brand-name span{color:var(--cyan)}
+.brand-sub{display:block;font-family:var(--mono);font-size:9.5px;color:var(--dim);letter-spacing:.12em;line-height:1;margin-top:1px}
+.nav{display:flex;align-items:center;gap:30px;margin-left:auto}
+.nav a{font-size:14px;color:var(--muted);font-weight:500;transition:color .15s ease}
+.nav a:hover{color:#fff}
+.header-cta{margin-left:6px}
+.nav-toggle{
+  display:none;margin-left:auto;width:42px;height:42px;border-radius:10px;border:1px solid var(--line-2);
+  background:rgba(255,255,255,.03);cursor:pointer;align-items:center;justify-content:center;
+}
+.nav-toggle svg{width:20px;height:20px}
+.mobile-nav{
+  display:none;position:fixed;top:68px;left:0;right:0;z-index:55;
+  background:rgba(6,10,18,.97);border-bottom:1px solid var(--line);
+  padding:14px 24px 22px;flex-direction:column;gap:4px;
+  box-shadow:0 30px 60px rgba(0,0,0,.55);
+}
+.mobile-nav.open{display:flex}
+.mobile-nav a{padding:13px 4px;font-size:15.5px;font-weight:600;color:#d6e2f5;border-bottom:1px solid rgba(120,160,220,.08)}
+.mobile-nav a:last-child{border-bottom:0;color:var(--cyan)}
+
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+.hero{padding:86px 0 66px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:56px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--cyan-2);font-weight:600;
+}
+.eyebrow::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 10px;border-radius:999px;
+  border:1px solid rgba(57,213,255,.28);background:rgba(57,213,255,.06);
+  font-size:12.5px;color:#bfeeff;font-weight:600;margin-bottom:22px;
+}
+.hero-pill .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(47,227,161,.16);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(47,227,161,.18)}50%{box-shadow:0 0 0 7px rgba(47,227,161,.03)}}
+.hero h1{
+  margin:0 0 22px;font-size:clamp(2.25rem, 5vw, 3.9rem);line-height:1.13;font-weight:800;letter-spacing:-0.045em;
+}
+.hero h1 .grad{
+  background:linear-gradient(100deg, #8ceeff 0%, #5a9dff 55%, #9a8bff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-lead{font-size:clamp(15.5px,1.5vw,17.5px);color:#a7b6cd;margin:0 0 32px;max-width:560px;line-height:1.72;font-weight:400}
+.hero-lead strong{color:#e6f1ff;font-weight:700}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.hero-trust{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+.hero-trust span{display:inline-flex;align-items:center;gap:6px}
+.hero-trust svg{width:14px;height:14px;color:var(--cyan);flex:none}
+
+/* Hero visual */
+.hero-visual{position:relative}
+.hero-visual::before{
+  content:"";position:absolute;inset:-30px -20px;border-radius:40px;z-index:-1;
+  background:radial-gradient(closest-side, rgba(57,213,255,.16), transparent 72%);
+  filter:blur(8px);
+}
+.hv-card{
+  border-radius:22px;border:1px solid rgba(100,170,255,.2);
+  background:linear-gradient(165deg, rgba(15,24,42,.92), rgba(6,10,19,.94));
+  box-shadow:0 30px 90px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+  padding:18px 18px 16px;position:relative;overflow:hidden;
+}
+.hv-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px);
+  mix-blend-mode:overlay;opacity:.55;
+}
+.hv-head{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#8fb6d9;margin-bottom:8px}
+.hv-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.hv-head .hv-mono{margin-left:auto;color:#587392;letter-spacing:.08em}
+#heroCanvas{display:block;width:100%;height:224px}
+.hv-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.hv-tags span{font-size:11.5px;font-family:var(--mono);color:#9bbbd8;padding:4px 10px;border-radius:999px;border:1px solid rgba(110,175,255,.16);background:rgba(57,213,255,.045)}
+
+/* ==========================================================================
+   Feature strip
+   ========================================================================== */
+.feature-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:0 0 8px}
+.feat{
+  border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;
+  background:linear-gradient(180deg, rgba(14,22,38,.6), rgba(8,13,23,.55));
+}
+.feat .f-num{font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:.12em;margin-bottom:10px;display:block}
+.feat h3{margin:0 0 6px;font-size:15px;font-weight:700;letter-spacing:-0.02em}
+.feat p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+
+/* ==========================================================================
+   Sections
+   ========================================================================== */
+.section{padding:92px 0;position:relative}
+.section-head{max-width:720px;margin-bottom:42px}
+.section-head h2{margin:14px 0 14px;font-size:clamp(1.75rem,3.3vw,2.65rem);line-height:1.22;font-weight:800;letter-spacing:-0.035em}
+.section-head p{margin:0;color:var(--muted);font-size:16px;line-height:1.72}
+.glass{
+  border-radius:24px;border:1px solid rgba(110,170,255,.16);
+  background:linear-gradient(180deg, rgba(15,23,39,.86), rgba(7,12,22,.92));
+  box-shadow:0 28px 90px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.045);
+}
+
+/* ==========================================================================
+   Analyzer app
+   ========================================================================== */
+.analyzer-app{overflow:hidden;position:relative}
+.app-topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:15px 24px;border-bottom:1px solid var(--line);background:rgba(6,10,19,.55);
+}
+.app-title{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;color:#cfe3fb;font-weight:600}
+.app-title .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(47,227,161,.8)}
+.app-title .ver{font-size:10.5px;color:#7dd3ff;border:1px solid rgba(57,213,255,.3);border-radius:6px;padding:1px 7px;background:rgba(57,213,255,.07)}
+.app-status{font-size:12px;color:var(--dim);font-family:var(--mono);display:flex;align-items:center;gap:8px;text-align:right}
+.app-status.busy{color:var(--cyan-2)}
+.app-status.ok{color:var(--green)}
+.app-status.err{color:var(--red)}
+.app-body{display:grid;grid-template-columns:330px minmax(0,1fr);gap:26px;padding:24px}
+.input-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dropzone{
+  border:1.5px dashed rgba(110,180,255,.34);border-radius:16px;background:rgba(9,16,29,.55);
+  padding:24px 16px 22px;text-align:center;cursor:pointer;transition:all .18s ease;position:relative;
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--cyan);background:rgba(57,213,255,.065);box-shadow:inset 0 0 0 1px rgba(57,213,255,.18)}
+.dropzone .dz-icon{
+  width:46px;height:46px;margin:0 auto 12px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  background:rgba(57,213,255,.09);border:1px solid rgba(57,213,255,.22);color:var(--cyan);
+}
+.dropzone .dz-icon svg{width:22px;height:22px}
+.dropzone strong{display:block;font-size:14.5px;font-weight:700;margin-bottom:4px}
+.dropzone small{display:block;font-size:11.5px;color:var(--dim);font-family:var(--mono);letter-spacing:.01em}
+.samples-label{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--dim);margin-top:4px}
+.samples-label::before,.samples-label::after{content:"";height:1px;flex:1;background:var(--line)}
+.sample-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sample-btn{
+  text-align:left;padding:12px 12px 11px;border-radius:13px;cursor:pointer;
+  border:1px solid rgba(120,170,240,.18);background:rgba(255,255,255,.025);
+  transition:all .18s ease;display:flex;flex-direction:column;gap:3px;min-width:0;
+}
+.sample-btn .s-tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;font-weight:700}
+.sample-btn .s-title{font-size:13.5px;font-weight:700;line-height:1.35}
+.sample-btn .s-sub{font-size:11.5px;color:var(--dim);line-height:1.4}
+.sample-btn.natural .s-tag{color:var(--green)}
+.sample-btn.ai .s-tag{color:#ff8097}
+.sample-btn.natural:hover{border-color:rgba(47,227,161,.55);background:rgba(47,227,161,.07)}
+.sample-btn.ai:hover{border-color:rgba(255,77,109,.55);background:rgba(255,77,109,.07)}
+.sample-btn:disabled{opacity:.5;cursor:wait}
+.mic-btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;height:42px;border-radius:11px;cursor:pointer;
+  border:1px solid rgba(120,170,240,.2);background:rgba(255,255,255,.025);font-size:13px;font-weight:600;color:#c3d4ea;
+  transition:all .18s ease;
+}
+.mic-btn svg{width:16px;height:16px;color:var(--cyan)}
+.mic-btn:hover{border-color:rgba(110,225,255,.5);background:rgba(57,213,255,.06)}
+.mic-btn.recording{border-color:rgba(255,77,109,.65);background:rgba(255,77,109,.1);color:#ffd2da}
+.mic-btn.recording svg{color:var(--red)}
+.file-meta{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(57,213,255,.045);font-size:12px;color:#b8cbe4;min-width:0;
+}
+.file-meta .fm-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.file-meta .fm-info{font-family:var(--mono);font-size:10.5px;color:var(--dim);flex:none}
+.error-box{
+  border:1px solid rgba(255,77,109,.4);background:rgba(255,77,109,.08);color:#ffc2cd;
+  border-radius:11px;padding:10px 13px;font-size:12.5px;line-height:1.55;
+}
+.input-note{font-size:11.5px;color:var(--dim);line-height:1.55;display:flex;gap:7px;align-items:flex-start;margin-top:2px}
+.input-note svg{width:13px;height:13px;flex:none;margin-top:3px;color:var(--green)}
+
+/* Result column */
+.result-col{min-width:0;min-height:430px;display:flex;flex-direction:column}
+.result-empty{
+  flex:1;border:1px dashed rgba(110,170,255,.18);border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:44px 24px;gap:6px;background:rgba(7,12,22,.35);
+}
+.result-empty .re-icon{width:64px;height:64px;color:rgba(110,200,255,.55);margin-bottom:10px}
+.result-empty strong{font-size:16px;font-weight:700}
+.result-empty span{font-size:13px;color:var(--dim);max-width:380px;line-height:1.6}
+.result-empty .re-steps{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.result-empty .re-steps i{font-style:normal;font-family:var(--mono);font-size:10.5px;color:#7f9cbf;border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:rgba(255,255,255,.02)}
+
+.result-processing{
+  flex:1;border:1px solid var(--line);border-radius:16px;background:rgba(7,12,22,.45);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;gap:20px;
+}
+.scan-title{font-size:17px;font-weight:700;letter-spacing:-0.02em}
+.scan-sub{font-size:12.5px;color:var(--dim);margin-top:-12px}
+.progress{width:min(380px,100%);height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.progress-bar{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear;box-shadow:0 0 16px rgba(57,213,255,.55)}
+.process-steps{display:flex;gap:8px 18px;flex-wrap:wrap;justify-content:center}
+.process-steps div{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.04em}
+.process-steps div.done{color:var(--green)}
+.process-steps div.now{color:var(--cyan-2)}
+
+.result-panel{display:flex;flex-direction:column;gap:16px;min-width:0}
+.analysis-meta{font-family:var(--mono);font-size:11px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 14px}
+.analysis-meta b{color:#9fb9d8;font-weight:600}
+
+.verdict-row{display:flex;align-items:center;gap:26px}
+.gauge-wrap{position:relative;width:188px;height:188px;flex:none}
+.gauge{width:100%;height:100%;display:block}
+.gauge-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.gauge-num{font-size:46px;font-weight:800;letter-spacing:-0.04em;line-height:1;font-variant-numeric:tabular-nums}
+.gauge-num small{font-size:17px;font-weight:700;margin-left:1px;opacity:.75}
+.gauge-label{font-size:11px;color:var(--muted);margin-top:7px;letter-spacing:.08em}
+.verdict-info{flex:1;min-width:0}
+.grade-badge{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 11px;border-radius:999px;
+  font-size:12.5px;font-weight:700;letter-spacing:.01em;margin-bottom:10px;border:1px solid transparent;
+}
+.grade-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.grade-badge.safe{color:#4cf0b8;background:rgba(47,227,161,.1);border-color:rgba(47,227,161,.32)}
+.grade-badge.warn{color:#ffc769;background:rgba(255,181,71,.1);border-color:rgba(255,181,71,.34)}
+.grade-badge.danger{color:#ff7b93;background:rgba(255,77,109,.11);border-color:rgba(255,77,109,.4)}
+.verdict-title{margin:0 0 7px;font-size:21px;font-weight:800;letter-spacing:-0.03em;line-height:1.3}
+.verdict-desc{margin:0 0 14px;font-size:13.5px;color:var(--muted);line-height:1.66}
+.risk-scale{position:relative;padding-top:11px}
+.risk-scale .track{display:flex;height:6px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.06)}
+.risk-scale .seg{height:100%}
+.risk-scale .seg.s1{width:35%;background:rgba(47,227,161,.55)}
+.risk-scale .seg.s2{width:30%;background:rgba(255,181,71,.55)}
+.risk-scale .seg.s3{width:35%;background:rgba(255,77,109,.6)}
+.risk-scale .marker{
+  position:absolute;top:4px;width:14px;height:14px;border-radius:50%;background:#fff;
+  border:3px solid #0a1120;box-shadow:0 0 0 2px rgba(255,255,255,.35), 0 0 14px rgba(120,220,255,.8);
+  transform:translateX(-50%);transition:left .6s cubic-bezier(.2,.8,.2,1);left:0%;
+}
+.risk-scale .ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:6px}
+
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chart-card{border:1px solid var(--line);border-radius:14px;background:rgba(6,11,20,.72);padding:12px 12px 6px;min-width:0}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#b9cbe2;font-weight:600;letter-spacing:.01em;margin-bottom:4px}
+.chart-head .chart-sub{font-family:var(--mono);font-size:10px;color:var(--dim);font-weight:500}
+.chart-head .legend{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#ff8fa3;font-family:var(--mono);font-weight:500}
+.chart-head .legend i{width:9px;height:9px;background:rgba(255,77,109,.28);border:1px solid rgba(255,77,109,.55);display:inline-block;border-radius:2px}
+.chart-card canvas{display:block;width:100%;height:168px}
+
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.metric{border:1px solid var(--line);border-radius:14px;background:rgba(8,14,26,.62);padding:13px 15px 13px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.metric-top{display:flex;align-items:center;gap:8px;min-width:0}
+.metric-idx{font-family:var(--mono);font-size:10.5px;color:var(--cyan);letter-spacing:.06em;flex:none}
+.metric-name{font-size:13.5px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric-chip{margin-left:auto;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;flex:none;border:1px solid transparent}
+.metric-chip.low{color:#4cf0b8;background:rgba(47,227,161,.1);border-color:rgba(47,227,161,.28)}
+.metric-chip.mid{color:#ffc769;background:rgba(255,181,71,.1);border-color:rgba(255,181,71,.3)}
+.metric-chip.high{color:#ff7b93;background:rgba(255,77,109,.11);border-color:rgba(255,77,109,.36)}
+.metric-chip.na{color:#9bb0cc;background:rgba(155,176,204,.1);border-color:rgba(155,176,204,.25)}
+.metric-bar{height:4px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.metric-bar i{display:block;height:100%;width:0%;border-radius:999px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.metric[data-level="low"] .metric-bar i{background:var(--green)}
+.metric[data-level="mid"] .metric-bar i{background:var(--amber)}
+.metric[data-level="high"] .metric-bar i{background:var(--red)}
+.metric[data-level="na"] .metric-bar i{background:#8ea6c6}
+.metric-ev{font-size:12.5px;color:#a7b8cf;line-height:1.6;margin:0}
+.metric-ev strong{color:#eef6ff;font-family:var(--mono);font-weight:600;font-size:12px}
+
+.limitation{
+  font-size:12px;color:#a99b80;line-height:1.6;border-left:2px solid rgba(255,181,71,.55);
+  padding:9px 13px;background:rgba(255,181,71,.055);border-radius:0 10px 10px 0;
+}
+.result-actions{display:flex;gap:9px;flex-wrap:wrap}
+.result-actions .btn{height:38px;padding:0 15px;font-size:12.5px;border-radius:10px}
+
+/* ==========================================================================
+   How it works
+   ========================================================================== */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{
+  position:relative;border:1px solid var(--line);border-radius:20px;padding:26px 24px 24px;
+  background:linear-gradient(180deg, rgba(14,22,38,.66), rgba(8,13,23,.55));overflow:hidden;
+}
+.step::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg, var(--cyan), transparent 70%);opacity:.75;
+}
+.step .step-num{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.14em;margin-bottom:16px;display:block}
+.step .step-icon{width:44px;height:44px;border-radius:12px;border:1px solid rgba(57,213,255,.24);background:rgba(57,213,255,.08);display:flex;align-items:center;justify-content:center;color:var(--cyan);margin-bottom:16px}
+.step .step-icon svg{width:21px;height:21px}
+.step h3{margin:0 0 8px;font-size:18px;font-weight:800;letter-spacing:-0.025em}
+.step p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.68}
+.step .step-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.step .step-tags span{font-family:var(--mono);font-size:10px;color:#86a6c9;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+
+/* ==========================================================================
+   Pricing
+   ========================================================================== */
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.price-card{
+  position:relative;border:1px solid var(--line);border-radius:22px;padding:30px 28px 28px;
+  background:linear-gradient(180deg, rgba(14,22,38,.7), rgba(8,13,23,.6));
+  display:flex;flex-direction:column;min-width:0;
+}
+.price-card.featured{
+  border-color:rgba(57,213,255,.36);
+  background:linear-gradient(180deg, rgba(15,30,50,.82), rgba(8,14,26,.72));
+  box-shadow:0 0 0 1px rgba(57,213,255,.12), 0 30px 80px rgba(20,80,160,.22);
+}
+.price-card .plan-flag{position:absolute;top:22px;right:22px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:4px 10px;border-radius:999px;border:1px solid rgba(57,213,255,.35);color:var(--cyan-2);background:rgba(57,213,255,.08)}
+.plan-name{font-size:12px;font-family:var(--mono);letter-spacing:.14em;color:var(--cyan-2);margin-bottom:12px}
+.price-line{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+.price-line .amount{font-size:40px;font-weight:800;letter-spacing:-0.04em;line-height:1}
+.price-line .unit{font-size:13px;color:var(--dim)}
+.plan-desc{font-size:13.5px;color:var(--muted);margin:0 0 20px;line-height:1.6}
+.plan-features{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-direction:column;gap:10px;flex:1}
+.plan-features li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:#c6d5ea;line-height:1.5}
+.plan-features li svg{width:15px;height:15px;flex:none;margin-top:4px;color:var(--cyan)}
+.price-card .btn{width:100%}
+.price-note{font-size:12px;color:var(--dim);margin-top:14px;line-height:1.6}
+
+/* ==========================================================================
+   Contact
+   ========================================================================== */
+.contact-grid{display:grid;grid-template-columns:.86fr 1.14fr;gap:44px;align-items:start}
+.contact-copy h2{margin:14px 0 16px;font-size:clamp(1.75rem,3.3vw,2.6rem);line-height:1.22;font-weight:800;letter-spacing:-0.035em}
+.contact-copy p{margin:0 0 22px;color:var(--muted);font-size:15.5px;line-height:1.72}
+.contact-points{display:flex;flex-direction:column;gap:13px}
+.contact-points div{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;color:#c0d0e6}
+.contact-points svg{width:16px;height:16px;flex:none;margin-top:3px;color:var(--cyan)}
+.form-card{padding:28px;border-radius:22px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;color:#9fb2cb;font-weight:600;letter-spacing:.01em}
+.field label b{color:var(--cyan);font-weight:600}
+.field input,.field select,.field textarea{
+  width:100%;background:rgba(6,11,21,.8);border:1px solid rgba(120,160,220,.22);border-radius:10px;
+  padding:0 13px;height:46px;font-size:14px;color:var(--text);transition:border-color .15s ease, box-shadow .15s ease;outline:none;
+}
+.field textarea{height:96px;padding:11px 13px;resize:vertical;line-height:1.55}
+.field select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%2393a3bd' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 13px center}
+.field input::placeholder,.field textarea::placeholder{color:#4f6080}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(57,213,255,.65);box-shadow:0 0 0 3px rgba(57,213,255,.12)}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:rgba(255,77,109,.65)}
+.field-error{font-size:11.5px;color:#ff8fa3;min-height:0;line-height:1.4}
+.form-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.form-note{font-size:11.5px;color:var(--dim);line-height:1.55;flex:1;min-width:220px}
+.form-success{
+  border:1px solid rgba(47,227,161,.36);background:rgba(47,227,161,.07);border-radius:16px;
+  padding:24px;display:flex;flex-direction:column;gap:10px;
+}
+.form-success h3{margin:0;font-size:18px;font-weight:800;color:#7cf3c9}
+.form-success p{margin:0;font-size:13.5px;color:#b9d7cb;line-height:1.65}
+.form-success .sum{font-family:var(--mono);font-size:11.5px;color:#8fb8a9;border:1px solid rgba(47,227,161,.2);border-radius:10px;padding:10px 12px;background:rgba(0,0,0,.2);white-space:pre-wrap;word-break:break-all}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+.site-footer{border-top:1px solid var(--line);padding:46px 0 34px;margin-top:20px;background:rgba(4,7,12,.6)}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px;margin-bottom:30px}
+.footer-brand p{font-size:12.5px;color:var(--dim);line-height:1.65;margin:12px 0 0;max-width:360px}
+.footer-col h4{margin:0 0 12px;font-size:11.5px;font-family:var(--mono);letter-spacing:.14em;color:#8fa8c8;font-weight:600}
+.footer-col a,.footer-col span{display:block;font-size:13px;color:var(--muted);padding:3px 0}
+.footer-col a:hover{color:#fff}
+.footer-legal{border-top:1px solid rgba(120,160,220,.1);padding-top:20px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#54647d;line-height:1.6}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:100;
+  background:rgba(10,18,32,.95);border:1px solid rgba(57,213,255,.4);color:#dff4ff;
+  padding:11px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 14px 44px rgba(0,0,0,.6);
+  transition:opacity .25s ease, transform .25s ease;max-width:calc(100% - 32px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 1080px){
+  .hero-grid{gap:36px}
+  .app-body{grid-template-columns:300px minmax(0,1fr);gap:18px;padding:18px}
+  .result-col{min-height:380px}
+  .verdict-row{gap:16px}
+  .gauge-wrap{width:160px;height:160px}
+  .gauge-num{font-size:39px}
+}
+@media (max-width: 960px){
+  .nav{display:none}
+  .nav-toggle{display:flex}
+  .header-cta{display:none}
+  .hero{padding:56px 0 46px}
+  .hero-grid{grid-template-columns:1fr;gap:36px}
+  .feature-strip{grid-template-columns:repeat(2,1fr)}
+  .app-body{grid-template-columns:1fr;gap:20px}
+  .result-col{min-height:0}
+  .result-empty{padding:36px 18px}
+  .steps{grid-template-columns:1fr}
+  .pricing-grid{grid-template-columns:1fr}
+  .contact-grid{grid-template-columns:1fr;gap:28px}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .section{padding:72px 0}
+}
+@media (max-width: 640px){
+  .container{width:calc(100% - 32px)}
+  .header-inner{width:calc(100% - 32px)}
+  .hero h1{font-size:clamp(2rem, 9.4vw, 2.7rem)}
+  .hero-actions .btn{flex:1;min-width:150px}
+  .feature-strip{grid-template-columns:1fr;gap:10px}
+  .app-topbar{padding:13px 16px}
+  .app-body{padding:14px}
+  .verdict-row{flex-direction:column;align-items:flex-start;gap:14px}
+  .verdict-info{width:100%}
+  .charts{grid-template-columns:1fr}
+  .metrics{grid-template-columns:1fr}
+  .form-card{padding:20px 16px}
+  .form-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr;gap:22px}
+  .section-head{margin-bottom:30px}
+  .sample-grid{grid-template-columns:1fr 1fr}
+  .result-actions .btn{flex:1}
+  .price-card{padding:24px 20px 22px}
+  .step{padding:22px 18px 20px}
+}
+@media (max-width: 380px){
+  .sample-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================== HEADER ============================== -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="FakeGuard 홈">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="lgBrand" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#7eeaff"/><stop offset="1" stop-color="#5b7cfa"/>
+          </linearGradient>
+        </defs>
+        <path d="M20 3.5 34 8.6v10.1c0 8.3-5.6 14.2-14 17.8-8.4-3.6-14-9.5-14-17.8V8.6L20 3.5Z" stroke="url(#lgBrand)" stroke-width="2.1" fill="rgba(57,213,255,.06)"/>
+        <path d="M11.5 20.5h3.2l2.1-6.2 3.2 12 2.4-8.3 1.7 4.2h4.4" stroke="#7eeaff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>
+        <span class="brand-name">Fake<span>Guard</span></span>
+        <span class="brand-sub">VOICE INTELLIGENCE</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#analyzer">분석기</a>
+      <a href="#how">작동 원리</a>
+      <a href="#pricing">요금제</a>
+      <a href="#contact">도입 문의</a>
+      <a class="btn btn-primary btn-sm header-cta" href="#analyzer">무료 분석하기</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobileNav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<nav class="mobile-nav" id="mobileNav" aria-label="모바일 메뉴">
+  <a href="#analyzer">분석기</a>
+  <a href="#how">작동 원리</a>
+  <a href="#pricing">요금제</a>
+  <a href="#contact">도입 문의</a>
+  <a href="#analyzer">무료 분석하기 →</a>
+</nav>
+
+<main id="top">
+<!-- ============================== HERO ============================== -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="hero-pill"><span class="live-dot"></span> AI 음성 딥페이크 · 보이스피싱 탐지 · 1차 시제품 v0.1</div>
+      <h1>귀를 속이는 목소리를,<br><span class="grad">주파수로 읽어냅니다.</span></h1>
+      <p class="hero-lead">
+        FakeGuard는 AI가 만든 딥페이크 목소리와 보이스피싱 의심 음성을
+        <strong>고주파·배경 소음·음량 변동·피치 변동</strong> 4가지 음향 신호로 분석해
+        <strong>0~100% 위험도와 근거</strong>를 즉시 보여 줍니다. 설치도, 서버 업로드도 필요 없습니다.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#analyzer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M7 8v8M17 8v8M3 11v2M21 11v2"/></svg>
+          무료로 분석하기
+        </a>
+        <a class="btn btn-ghost" href="#contact">
+          도입 문의
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="hero-trust">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> 설치 없음</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> 파일 서버 전송 없음</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> 브라우저 내 실시간 분석</span>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hv-card">
+        <div class="hv-head"><span class="hv-dot"></span> SIGNAL MONITOR <span class="hv-mono">FFT 2048</span></div>
+        <canvas id="heroCanvas"></canvas>
+        <div class="hv-tags">
+          <span>고주파 6kHz+</span><span>배경 소음</span><span>음량 변동</span><span>피치 변동</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FEATURE STRIP ============================== -->
+<section class="container" aria-label="핵심 특징">
+  <div class="feature-strip">
+    <div class="feat"><span class="f-num">01 / REAL FFT</span><h3>실제 FFT 연산</h3><p>Web Audio API로 프레임마다 주파수를 직접 계산합니다. 랜덤 점수가 아닙니다.</p></div>
+    <div class="feat"><span class="f-num">02 / 4 SIGNALS</span><h3>4가지 음향 신호</h3><p>고주파 차단 · 배경 무음 · 음량 균일 · 피치 평탄 신호를 측정합니다.</p></div>
+    <div class="feat"><span class="f-num">03 / ON-DEVICE</span><h3>기기 안에서만</h3><p>올린 음성 파일은 서버로 전송되지 않고 브라우저 안에서만 분석됩니다.</p></div>
+    <div class="feat"><span class="f-num">04 / INSTANT</span><h3>업로드 · 샘플 · 마이크</h3><p>파일, 내장 테스트 샘플 2종, 마이크 입력으로 바로 확인할 수 있습니다.</p></div>
+  </div>
+</section>
+
+<!-- ============================== ANALYZER ============================== -->
+<section class="section" id="analyzer">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">LIVE ANALYZER</span>
+      <h2>음성 딥페이크 위험도 분석기</h2>
+      <p>오디오 파일을 올리거나, 내장 샘플을 누르거나, 마이크로 말해 보세요. 0.05초 단위로 주파수를 뜯어보고 위험도와 근거 4가지를 보여 드립니다.</p>
+    </div>
+
+    <div class="glass analyzer-app" id="analyzerApp">
+      <div class="app-topbar">
+        <div class="app-title"><span class="dot"></span> FAKEGUARD ENGINE <span class="ver">v0.1</span></div>
+        <div class="app-status" id="engineStatus" aria-live="polite">분석 대기 중</div>
+      </div>
+
+      <div class="app-body">
+        <!-- INPUT COLUMN -->
+        <div class="input-col">
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="오디오 파일 업로드 — 클릭하거나 파일을 끌어다 놓으세요">
+            <div class="dz-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            </div>
+            <strong>오디오 파일을 여기로 끌어다 놓기</strong>
+            <small>또는 클릭해서 선택 · .mp3 .wav .m4a .ogg .flac · 최대 60MB</small>
+            <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm" hidden>
+          </div>
+
+          <div class="samples-label">내장 테스트 샘플로 바로 체험</div>
+          <div class="sample-grid">
+            <button type="button" class="sample-btn natural" id="sampleNatural" data-sample="natural">
+              <span class="s-tag">SAMPLE A</span>
+              <span class="s-title">자연 사람 목소리</span>
+              <span class="s-sub">억양·배경 소음 포함 합성 모사</span>
+            </button>
+            <button type="button" class="sample-btn ai" id="sampleAi" data-sample="ai">
+              <span class="s-tag">SAMPLE B</span>
+              <span class="s-title">AI 합성 의심 음성</span>
+              <span class="s-sub">고주파 차단·기계적 반복 모사</span>
+            </button>
+          </div>
+
+          <button type="button" class="mic-btn" id="micBtn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+            <span id="micBtnLabel">마이크로 실시간 검사</span>
+          </button>
+
+          <div class="file-meta hidden" id="fileMeta">
+            <span class="fm-name" id="fmName"></span>
+            <span class="fm-info" id="fmInfo"></span>
+          </div>
+
+          <div class="error-box hidden" id="errorBox" role="alert"></div>
+
+          <div class="input-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <span>모든 분석은 이 기기 안에서만 실행됩니다. 음성 파일은 서버로 전송되지 않습니다.</span>
+          </div>
+        </div>
+
+        <!-- RESULT COLUMN -->
+        <div class="result-col">
+          <!-- EMPTY STATE -->
+          <div class="result-empty" id="resultEmpty">
+            <svg class="re-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="32" cy="32" r="25" opacity=".45"/>
+              <circle cx="32" cy="32" r="16" opacity=".7"/>
+              <path d="M8 32h11l3-9 4 18 4.5-26 4.5 32 3.5-19 3 4h11"/>
+              <circle cx="32" cy="32" r="2.2" fill="currentColor" stroke="none"/>
+            </svg>
+            <strong>아직 분석한 음성이 없습니다</strong>
+            <span>왼쪽에서 오디오 파일을 올리거나, 내장 테스트 샘플 A/B를 눌러 보세요. 결과가 여기에 표시됩니다.</span>
+            <div class="re-steps"><i>01 WAVEFORM</i><i>02 FFT SPECTRUM</i><i>03 4 SIGNALS</i><i>04 VERDICT</i></div>
+          </div>
+
+          <!-- PROCESSING STATE -->
+          <div class="result-processing hidden" id="resultProcessing">
+            <div class="scan-title" id="scanTitle">주파수 지문을 분석하는 중…</div>
+            <div class="scan-sub" id="scanSub">0.05초 프레임마다 FFT를 계산하고 있습니다.</div>
+            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+            <div class="process-steps" id="processSteps">
+              <div data-step="1">01 파형 추출</div>
+              <div data-step="2">02 주파수 분해</div>
+              <div data-step="3">03 4대 신호 판별</div>
+              <div data-step="4">04 리포트 생성</div>
+            </div>
+          </div>
+
+          <!-- RESULT PANEL -->
+          <div class="result-panel hidden" id="resultPanel">
+            <div class="analysis-meta" id="analysisMeta"></div>
+
+            <div class="verdict-row">
+              <div class="gauge-wrap">
+                <svg class="gauge" viewBox="0 0 200 200" aria-hidden="true">
+                  <defs>
+                    <filter id="gaugeGlow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="4" result="b"/>
+                      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                  </defs>
+                  <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(130,170,230,.13)" stroke-width="11" stroke-linecap="round" stroke-dasharray="395.84 527.79" transform="rotate(135 100 100)"/>
+                  <circle id="gaugeArc" cx="100" cy="100" r="84" fill="none" stroke="#2fe3a1" stroke-width="11" stroke-linecap="round" stroke-dasharray="395.84 527.79" stroke-dashoffset="395.84" transform="rotate(135 100 100)" filter="url(#gaugeGlow)"/>
+                  <!-- tick marks -->
+                  <g stroke="rgba(150,190,240,.28)" stroke-width="1.4" stroke-linecap="round">
+                    <line x1="100" y1="7" x2="100" y2="13"/>
+                    <line x1="193" y1="100" x2="187" y2="100"/>
+                    <line x1="100" y1="193" x2="100" y2="187"/>
+                    <line x1="7" y1="100" x2="13" y2="100"/>
+                  </g>
+                </svg>
+                <div class="gauge-text">
+                  <div class="gauge-num" id="gaugeNum">0<small>%</small></div>
+                  <div class="gauge-label">AI 합성 위험도</div>
+                </div>
+              </div>
+              <div class="verdict-info">
+                <div class="grade-badge safe" id="gradeBadge">안전</div>
+                <h3 class="verdict-title" id="verdictTitle">—</h3>
+                <p class="verdict-desc" id="verdictDesc">—</p>
+                <div class="risk-scale" aria-hidden="true">
+                  <div class="track"><div class="seg s1"></div><div class="seg s2"></div><div class="seg s3"></div></div>
+                  <div class="marker" id="riskMarker"></div>
+                  <div class="ticks"><span>0 안전</span><span>35 주의</span><span>65 위험</span><span>100</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="charts">
+              <div class="chart-card">
+                <div class="chart-head"><span>파형 · Waveform</span><span class="chart-sub" id="waveInfo"></span></div>
+                <canvas id="waveCanvas" aria-label="오디오 파형 차트"></canvas>
+              </div>
+              <div class="chart-card">
+                <div class="chart-head"><span>주파수 스펙트럼 · Spectrum</span><span class="legend"><i></i>6kHz+ 고주파</span></div>
+                <canvas id="specCanvas" aria-label="주파수 스펙트럼 차트"></canvas>
+              </div>
+            </div>
+
+            <div class="metrics" id="metricsList"></div>
+
+            <div class="limitation">
+              현재 1차 시제품은 브라우저 내 음향 주파수·패턴 기반 1차 판별 엔진이며, 정식 버전에서 최신 딥페이크 AI 판별 모델과 연동됩니다. 결과는 참고용으로만 사용하고, 금전·개인정보 요청은 반드시 다른 경로로 확인하세요.
+            </div>
+
+            <div class="result-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="resetBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                다시 분석
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="copyReportBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+                리포트 복사
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== HOW IT WORKS ============================== -->
+<section class="section" id="how">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">HOW IT WORKS</span>
+      <h2>작동 원리 3단계</h2>
+      <p>복잡한 오디오 포렌식 장비 없이, 브라우저에 이미 들어 있는 Web Audio API가 직접 소리를 잘게 쪼개 분석합니다.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">STEP 01</span>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+        <h3>음성 가져오기</h3>
+        <p>오디오 파일을 올리거나 내장 샘플을 누르거나, 마이크에 대고 말하면 됩니다. 파일은 기기 밖으로 나가지 않습니다.</p>
+        <div class="step-tags"><span>MP3 · WAV · M4A</span><span>내장 샘플 2종</span><span>마이크</span></div>
+      </div>
+      <div class="step">
+        <span class="step-num">STEP 02</span>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2.5-7 4 14 3-10 1.8 3H21"/></svg></div>
+        <h3>주파수 지문 분석</h3>
+        <p>약 0.05초마다 FFT로 소리를 1,024개 주파수 칸으로 나눕니다. 그다음 4가지 신호를 숫자로 계산합니다: 고주파 비율, 무음 구간 소음, 음량 변동, 피치 변동.</p>
+        <div class="step-tags"><span>OfflineAudioContext</span><span>AnalyserNode FFT</span><span>4 Signals</span></div>
+      </div>
+      <div class="step">
+        <span class="step-num">STEP 03</span>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-3Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg></div>
+        <h3>위험 등급과 대응</h3>
+        <p>0~100% 위험도와 함께 안전·주의·위험 등급, 근거 4줄, 파형·스펙트럼 차트를 보여 줍니다. 결과는 텍스트로 복사해 가족·동료에게 공유할 수 있습니다.</p>
+        <div class="step-tags"><span>안전 0~34</span><span>주의 35~64</span><span>위험 65~100</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PRICING ============================== -->
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">PRICING</span>
+      <h2>요금제</h2>
+      <p>개인은 무료로 바로 확인하고, 기업은 팀 도입과 내선·의심 통화 대응을 위한 파일럿으로 시작합니다.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="plan-name">FREE · 무료 체험</div>
+        <div class="price-line"><span class="amount">₩0</span><span class="unit">/ 개인용</span></div>
+        <p class="plan-desc">보이스피싱이 의심되는 음성을 누구나 무료로 1차 확인해 보세요.</p>
+        <ul class="plan-features">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>월 5건 무료 분석 (내장 샘플 무제한)</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>4대 음향 지표 + 위험도 점수·등급</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>파형·주파수 스펙트럼 차트</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>브라우저 내 분석 — 파일 서버 전송 없음</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>결과 리포트 텍스트 복사</li>
+        </ul>
+        <a class="btn btn-ghost" href="#analyzer">무료로 체험하기</a>
+      </div>
+      <div class="price-card featured">
+        <span class="plan-flag">B2B · PILOT</span>
+        <div class="plan-name">ENTERPRISE · 기업용</div>
+        <div class="price-line"><span class="amount">맞춤 견적</span></div>
+        <p class="plan-desc">금융권·일반 기업의 임원실, 보안팀, 고객센터를 위한 도입 플랜입니다.</p>
+        <ul class="plan-features">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>무료 보안 시연 — 동의 받은 임원 목소리로 딥페이크 구분 테스트</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>팀 좌석·대량 분석·분석 이력 대시보드</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>정식 버전 AI 판별 모델·API 연동 (v0.2~)</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>임직원 보이스피싱 대응 가이드·교육 자료</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>전담 지원·보안 검토(Q&A) 자료 제공</li>
+        </ul>
+        <a class="btn btn-primary" href="#contact">도입 문의하기</a>
+        <p class="price-note">* 요금제는 1차 시제품 기준 예시이며, 파일럿 결과와 정식 버전 출시 시점에 맞춰 확정됩니다. 1차 시제품은 음향 신호 기반 스크리닝 도구로, 판별 정확도를 보장하지 않습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CONTACT ============================== -->
+<section class="section" id="contact">
+  <div class="container contact-grid">
+    <div class="contact-copy">
+      <span class="eyebrow">REQUEST A DEMO</span>
+      <h2>우리 회사 목소리로,<br>직접 속아 보시겠습니까?</h2>
+      <p>동의받은 임원 목소리 샘플 30초로 5분 안에 가짜 '긴급 송금' 음성을 만들어 드립니다. 참석자 중 몇 명이 진짜와 가짜를 구분할 수 있는지, 30분 무료 세션에서 직접 확인하세요.</p>
+      <div class="contact-points">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>사전 서면 동의 받은 샘플만 사용·시연 후 즉시 폐기</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>금융권·일반 기업 모두 30분 온라인 또는 방문 시연</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>1차 시제품 기준 예시 견적 및 파일럿 제안서 제공</span></div>
+      </div>
+    </div>
+
+    <div class="glass form-card">
+      <form id="demoForm" novalidate>
+        <div class="form-grid">
+          <div class="field" id="fCompany">
+            <label for="company">회사명 <b>*</b></label>
+            <input type="text" id="company" name="company" placeholder="예: 한빛은행 정보보호팀" autocomplete="organization">
+            <div class="field-error" id="errCompany"></div>
+          </div>
+          <div class="field" id="fName">
+            <label for="name">담당자 성함 <b>*</b></label>
+            <input type="text" id="name" name="name" placeholder="예: 김보안" autocomplete="name">
+            <div class="field-error" id="errName"></div>
+          </div>
+          <div class="field" id="fEmail">
+            <label for="email">업무용 이메일 <b>*</b></label>
+            <input type="email" id="email" name="email" placeholder="name@company.com" autocomplete="email">
+            <div class="field-error" id="errEmail"></div>
+          </div>
+          <div class="field" id="fTitle">
+            <label for="title">직책 · 부서</label>
+            <input type="text" id="title" name="title" placeholder="예: 정보보호팀 팀장">
+            <div class="field-error"></div>
+          </div>
+          <div class="field full" id="fSize">
+            <label for="size">회사 규모 · 관심 분야</label>
+            <select id="size" name="size">
+              <option value="">선택해 주세요 (선택)</option>
+              <option>금융권 (은행·증권·보험)</option>
+              <option>일반 기업 (보안·임원실·재무)</option>
+              <option>고객센터·상담 조직</option>
+              <option>보안·IT 서비스 기업</option>
+              <option>개인·기타</option>
+            </select>
+            <div class="field-error"></div>
+          </div>
+          <div class="field full" id="fMessage">
+            <label for="message">문의 내용</label>
+            <textarea id="message" name="message" placeholder="예: 임원 대상 사칭 전화 대응 교육에 활용하고 싶습니다. 온라인 시연 가능한 시간대를 알려 주세요."></textarea>
+            <div class="field-error"></div>
+          </div>
+        </div>
+        <div class="form-foot">
+          <span class="form-note">* 제출 버튼을 누르면 이 시제품에서는 신청 내용이 이 브라우저에만 저장됩니다(외부 전송 없음). 정식 오픈 시 담당자가 연락드립니다.</span>
+          <button type="submit" class="btn btn-primary" id="demoSubmit">데모 신청하기</button>
+        </div>
+      </form>
+      <div class="form-success hidden" id="formSuccess" role="status">
+        <h3>데모 신청 내용이 저장되었습니다</h3>
+        <p>이 1차 시제품에는 실제 전송 서버가 아직 연결되어 있지 않아, 아래 내용은 <strong>이 브라우저에만</strong> 저장되었습니다. 외부로 발송되지 않았습니다. 정식 오픈 후 이 내용을 바탕으로 연락드리겠습니다.</p>
+        <div class="sum" id="successSummary"></div>
+        <div class="result-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="copyLeadBtn">신청 내용 복사</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="newLeadBtn">새 신청 작성</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="FakeGuard 홈">
+          <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 3.5 34 8.6v10.1c0 8.3-5.6 14.2-14 17.8-8.4-3.6-14-9.5-14-17.8V8.6L20 3.5Z" stroke="#7eeaff" stroke-width="2.1" fill="rgba(57,213,255,.06)"/>
+            <path d="M11.5 20.5h3.2l2.1-6.2 3.2 12 2.4-8.3 1.7 4.2h4.4" stroke="#7eeaff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span><span class="brand-name">Fake<span>Guard</span></span><span class="brand-sub">VOICE INTELLIGENCE</span></span>
+        </a>
+        <p>AI 음성 딥페이크·보이스피싱 탐지. Apex Core Industries 제1호 프로젝트 · 1차 시제품 v0.1.</p>
+      </div>
+      <div class="footer-col">
+        <h4>PRODUCT</h4>
+        <a href="#analyzer">위험도 분석기</a>
+        <a href="#how">작동 원리</a>
+        <a href="#pricing">요금제</a>
+        <a href="#contact">도입 문의</a>
+      </div>
+      <div class="footer-col">
+        <h4>COMPANY</h4>
+        <a href="#pricing">기업 파일럿</a>
+        <span>보안·개인정보 안내</span>
+        <span>책임: 나은찬 대표 · 자비스 총괄</span>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <span>© 2026 FakeGuard · Apex Core Industries (에이펙스 코어 인더스트리). 1차 시제품 시연용 페이지입니다.</span>
+      <span>FakeGuard의 분석 결과는 참고 정보이며 법적 증거로 사용할 수 없습니다. 의심스러운 금전 요청은 항상 공식 번호로 재확인하세요.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================================
+   FakeGuard v0.1 — browser-only audio deepfake risk analyzer
+   All analysis uses real Web Audio API FFT (OfflineAudioContext + AnalyserNode).
+   No network calls, no random scores.
+   ========================================================================== */
+(function(){
+  /* ------------------------------------------------------------------ utils */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const median = (arr) => { const a = Array.from(arr).sort((x,y)=>x-y); const n = a.length; return n ? (n%2 ? a[(n-1)>>1] : (a[n/2-1]+a[n/2])/2) : 0; };
+  const percentile = (arr, p) => { const a = Array.from(arr).sort((x,y)=>x-y); if(!a.length) return 0; const i = clamp((a.length-1)*p/100, 0, a.length-1); const lo = Math.floor(i), hi = Math.ceil(i); return a[lo] + (a[hi]-a[lo])*(i-lo); };
+  const std = (arr) => { const n = arr.length; if(!n) return 0; let m=0; for(const v of arr) m+=v; m/=n; let s=0; for(const v of arr) s+=(v-m)*(v-m); return Math.sqrt(s/n); };
+  const mean = (arr) => { let s=0; for(const v of arr) s+=v; return arr.length ? s/arr.length : 0; };
+  const fmt = (v, d) => Number(v).toFixed(d);
+  function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15, 1|a); t=t+Math.imul(t^t>>>7, 61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('show'), 2400); }
+
+  /* ------------------------------------------------------- constants / state */
+  const FFT_SIZE = 2048;
+  const HOP = 2048;              // hop = 2048 samples (~46ms @44.1k) = 16 render quanta
+  const MAX_ANALYZE_SEC = 30;    // only first 30 s analyzed
+  const MIN_AUDIO_SEC = 0.4;
+  const MAX_FILE_BYTES = 60 * 1024 * 1024;
+  const AUDIO_EXT = /\.(mp3|wav|m4a|ogg|oga|flac|aac|webm|opus|mp4)$/i;
+  const WEIGHTS = { hf: 0.30, noise: 0.25, loud: 0.20, pitch: 0.25 };
+  const COLORS = { safe: '#2fe3a1', warn: '#ffb547', danger: '#ff4d6d' };
+
+  const state = {
+    runToken: 0,
+    result: null,          // { report, wavePeaks, avgDb, binHz, nyq, dur, meta }
+    reveal: 1,
+    revealRaf: 0,
+    gaugeRaf: 0,
+    busy: false,
+    mic: { active:false, stream:null, ctx:null, source:null, analyser:null, timer:null, frames:[], sampleRate:44100 },
+    sampleCache: { natural:null, ai:null },
+    lead: null
+  };
+
+  const els = {
+    status: $('#engineStatus'), dropzone: $('#dropzone'), fileInput: $('#fileInput'),
+    sampleNatural: $('#sampleNatural'), sampleAi: $('#sampleAi'), micBtn: $('#micBtn'), micBtnLabel: $('#micBtnLabel'),
+    fileMeta: $('#fileMeta'), fmName: $('#fmName'), fmInfo: $('#fmInfo'), errorBox: $('#errorBox'),
+    resultEmpty: $('#resultEmpty'), resultProcessing: $('#resultProcessing'), resultPanel: $('#resultPanel'),
+    scanTitle: $('#scanTitle'), scanSub: $('#scanSub'), progressBar: $('#progressBar'), progressWrap: $('#progressWrap'),
+    processSteps: $('#processSteps'), analysisMeta: $('#analysisMeta'),
+    gaugeArc: $('#gaugeArc'), gaugeNum: $('#gaugeNum'), gradeBadge: $('#gradeBadge'), verdictTitle: $('#verdictTitle'),
+    verdictDesc: $('#verdictDesc'), riskMarker: $('#riskMarker'),
+    waveCanvas: $('#waveCanvas'), specCanvas: $('#specCanvas'), waveInfo: $('#waveInfo'),
+    metricsList: $('#metricsList'), resetBtn: $('#resetBtn'), copyReportBtn: $('#copyReportBtn')
+  };
+
+  /* ======================================================================
+     1. Sample synthesis — real AudioBuffers built with Web Audio API
+     ====================================================================== */
+  function normalize(arr, peakTarget){
+    let peak = 0; for(let i=0;i<arr.length;i++){ const a = Math.abs(arr[i]); if(a>peak) peak=a; }
+    if(peak > 0){ const g = peakTarget / peak; for(let i=0;i<arr.length;i++) arr[i] *= g; }
+    return arr;
+  }
+
+  /* Natural human-like voice (synthetic mock): jittered pitch, intonation contour,
+     formant-structured harmonics up to 11 kHz, sibilant bursts, breath noise,
+     continuous room noise in pauses. */
+  function synthNaturalVoice(sr){
+    const dur = 5.6, N = Math.floor(sr * dur), out = new Float32Array(N);
+    const rnd = mulberry32(20261226);
+    // --- room noise (steady pink-ish + faint 60Hz hum, slow wobble) ---
+    let b0=0, b1=0, b2=0;
+    for(let i=0;i<N;i++){
+      const w = rnd()*2 - 1;
+      b0 = 0.99765*b0 + w*0.0990460; b1 = 0.96300*b1 + w*0.2965164; b2 = 0.57000*b2 + w*1.0526913;
+      const pink = (b0 + b1 + b2 + w*0.1848) * 0.25;
+      const t = i / sr;
+      const wobble = 1 + 0.18*Math.sin(2*Math.PI*0.27*t + 0.4) + 0.08*Math.sin(2*Math.PI*1.1*t);
+      out[i] += pink * 0.0036 * wobble;
+      out[i] += 0.0004*Math.sin(2*Math.PI*60*t);
+    }
+    // --- syllables ---
+    const vowels = [[730,1090],[530,1840],[390,1990],[610,1400],[660,1720],[520,1200],[440,1020]];
+    const sylls = [];
+    let tcur = 0.16;
+    for(let s=0; s<9; s++){
+      const sd = 0.24 + rnd()*0.20;
+      const gap = 0.11 + rnd()*0.22 + (s===4 ? 0.34 : 0);
+      if(tcur + sd > dur - 0.32) break;
+      const amp = 0.46 + rnd()*0.48;
+      const f0a = 112 + rnd()*30;
+      const f0b = f0a + (rnd()*2 - 1) * 38;
+      sylls.push({ t0:tcur, dur:sd, amp, f0a, f0b, v:vowels[Math.floor(rnd()*vowels.length)], sib: rnd()<0.6, sibDur: 0.035 + rnd()*0.045 });
+      tcur += sd + gap;
+    }
+    for(const sy of sylls){
+      const i0 = Math.floor(sy.t0*sr), i1 = Math.min(N, Math.floor((sy.t0+sy.dur)*sr));
+      let phase = 0, jitter = 1, jitterTarget = 1;
+      for(let i=i0; i<i1; i++){
+        const u = (i - i0) / (i1 - i0);
+        let env;
+        if(u < 0.15) env = Math.sin(Math.PI/2 * u/0.15);
+        else if(u > 0.72) env = Math.sin(Math.PI/2 * (1-u)/0.28);
+        else env = 1;
+        env *= 0.78 + 0.22*Math.sin(Math.PI*u);
+        if((i - i0) % 200 === 0) jitterTarget = 1 + (rnd()*2 - 1)*0.014;
+        jitter += (jitterTarget - jitter)*0.02;
+        const f0 = (sy.f0a + (sy.f0b - sy.f0a)*u) * jitter * (1 + 0.006*Math.sin(2*Math.PI*5.3*(i-i0)/sr));
+        phase += 2*Math.PI*f0/sr;
+        let sample = 0;
+        const maxK = Math.min(64, Math.floor(11500 / f0));
+        for(let k=1; k<=maxK; k++){
+          const fk = k * f0;
+          const w1 = Math.exp(-Math.pow((fk - sy.v[0])/110, 2));
+          const w2 = 0.65*Math.exp(-Math.pow((fk - sy.v[1])/170, 2));
+          const w3 = 0.22*Math.exp(-Math.pow((fk - 3000)/620, 2));
+          const g = (w1 + w2 + w3 + 0.04) / Math.pow(k, 0.85);
+          sample += g * Math.sin(k * phase);
+        }
+        const shimmer = 1 + 0.05*Math.sin(2*Math.PI*(2.1 + rnd()*1.4)*(i-i0)/sr);
+        out[i] += sample * env * sy.amp * shimmer * 0.30;
+      }
+      if(sy.sib){
+        const s0 = Math.max(0, i0 - Math.floor(0.045*sr));
+        const s1 = Math.min(N, s0 + Math.floor(sy.sibDur*sr*2.0));
+        let hp = 0, prev = 0;
+        for(let i=s0; i<s1; i++){
+          const u = (i - s0)/(s1 - s0), env = Math.sin(Math.PI*u);
+          const w = rnd()*2 - 1;
+          hp = 0.85*(hp + w - prev); prev = w;
+          out[i] += hp * env * 0.085 * sy.amp;
+        }
+      }
+    }
+    // --- continuous breath noise (band-limited high noise during voice) ---
+    let prevW = 0, hp2 = 0;
+    for(let i=0;i<N;i++){
+      const w = rnd()*2 - 1;
+      hp2 = 0.92*(hp2 + w - prevW); prevW = w;
+      out[i] += hp2 * 0.0034;
+    }
+    normalize(out, 0.82);
+    return out;
+  }
+
+  /* AI-deepfake-like synthetic voice (synthetic mock): perfectly flat f0, identical
+     rectangular syllables, brick-wall band limit below ~3.5 kHz, exact digital silence
+     between syllables (no background noise at all). */
+  function synthAiVoice(sr){
+    const dur = 5.6, N = Math.floor(sr * dur), out = new Float32Array(N);
+    const f0 = 168;
+    const start = 0.24, durS = 0.38, gap = 0.13, count = 10;
+    const formant = [640, 1150, 2550];
+    const kmax = Math.floor(3500 / f0); // 20 harmonics -> <= 3360 Hz
+    const weights = [];
+    for(let k=1; k<=kmax; k++){
+      const fk = k*f0;
+      const w = Math.exp(-Math.pow((fk - formant[0])/120, 2))
+              + 0.6*Math.exp(-Math.pow((fk - formant[1])/180, 2))
+              + 0.18*Math.exp(-Math.pow((fk - formant[2])/260, 2)) + 0.03;
+      weights.push(w / Math.pow(k, 0.8));
+    }
+    for(let s=0; s<count; s++){
+      const t0 = start + s*(durS + gap);
+      const i0 = Math.floor(t0*sr), n = Math.floor(durS*sr), edge = 0.006;
+      for(let i=0; i<n; i++){
+        const tm = i/sr;
+        let env = 1;
+        if(tm < edge) env = tm/edge;
+        else if(tm > durS - edge) env = (durS - tm)/edge;
+        const ph = 2*Math.PI*f0*tm;
+        let sample = 0;
+        for(let k=1; k<=kmax; k++) sample += weights[k-1]*Math.sin(k*ph);
+        out[i0 + i] += sample * env * 0.5;
+      }
+    }
+    normalize(out, 0.82);
+    return out;
+  }
+
+  /* Render a Float32Array through a small OfflineAudioContext chain -> AudioBuffer */
+  async function renderBufferFromFloat(float32, sr, kind){
+    const off = new OfflineAudioContext(1, float32.length, sr);
+    const raw = off.createBuffer(1, float32.length, sr);
+    raw.copyToChannel(float32, 0);
+    const src = off.createBufferSource(); src.buffer = raw;
+    if(kind === 'natural'){
+      const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 70; hp.Q.value = 0.707;
+      src.connect(hp); hp.connect(off.destination);
+    } else if(kind === 'ai'){
+      const lp = off.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4000; lp.Q.value = 0.707;
+      src.connect(lp); lp.connect(off.destination);
+    } else {
+      src.connect(off.destination);
+    }
+    src.start(0);
+    return await off.startRendering();
+  }
+
+  async function getSampleBuffer(kind){
+    if(state.sampleCache[kind]) return state.sampleCache[kind];
+    const sr = 44100;
+    const arr = kind === 'ai' ? synthAiVoice(sr) : synthNaturalVoice(sr);
+    const buf = await renderBufferFromFloat(arr, sr, kind);
+    state.sampleCache[kind] = buf;
+    return buf;
+  }
+
+  /* ======================================================================
+     2. Signal analysis — OfflineAudioContext + AnalyserNode FFT
+     ====================================================================== */
+  function estimatePitch(timeBuf, sr){
+    const D = 4, L = Math.floor(timeBuf.length / D);
+    const x = new Float32Array(L);
+    for(let i=0;i<L;i++){ let s=0; for(let j=0;j<D;j++) s += timeBuf[i*D+j]; x[i] = s/D; }
+    let m = 0; for(let i=0;i<L;i++) m += x[i]; m /= L;
+    for(let i=0;i<L;i++) x[i] -= m;
+    const sr2 = sr / D;
+    const minLag = Math.max(2, Math.floor(sr2/420));
+    const maxLag = Math.min(L-3, Math.ceil(sr2/65));
+    if(maxLag <= minLag) return { f0:0, conf:0 };
+    const r = new Float32Array(maxLag + 2);
+    let best = -1, bestLag = -1;
+    for(let lag=minLag; lag<=maxLag; lag++){
+      let num=0, e1=0, e2=0;
+      const M = L - lag;
+      for(let i=0;i<M;i++){ const a = x[i], b = x[i+lag]; num += a*b; e1 += a*a; e2 += b*b; }
+      const val = num / Math.sqrt(e1*e2 + 1e-12);
+      r[lag] = val;
+      if(val > best){ best = val; bestLag = lag; }
+    }
+    if(best < 0.55 || bestLag <= minLag || bestLag >= maxLag) return { f0:0, conf: Math.max(0, best) };
+    let chosen = bestLag;
+    const thr = Math.max(0.6, 0.9*best);
+    for(let lag=minLag+1; lag<maxLag; lag++){
+      if(r[lag] >= thr && r[lag] >= r[lag-1] && r[lag] >= r[lag+1]){ chosen = lag; break; }
+    }
+    const y0 = r[chosen-1], y1 = r[chosen], y2 = r[chosen+1];
+    const denom = (y0 - 2*y1 + y2);
+    const shift = denom !== 0 ? 0.5*(y0 - y2)/denom : 0;
+    const lagEst = chosen + clamp(shift, -0.5, 0.5);
+    const f0 = sr2 / lagEst;
+    if(f0 < 60 || f0 > 450) return { f0:0, conf: Math.max(0, best) };
+    return { f0, conf: best };
+  }
+
+  function makeFrame(analyser, timeBuf, freqBuf){
+    analyser.getFloatTimeDomainData(timeBuf);
+    analyser.getFloatFrequencyData(freqBuf);
+    let sum = 0, peakAbs = 0;
+    for(let i=0;i<timeBuf.length;i++){ const v = timeBuf[i]; sum += v*v; const a = v<0?-v:v; if(a>peakAbs) peakAbs=a; }
+    const rms = Math.sqrt(sum / timeBuf.length);
+    const rmsDb = rms > 1e-9 ? 20*Math.log10(rms) : -200;
+    const pitch = estimatePitch(timeBuf, analyser.context.sampleRate);
+    return { rmsDb, peakAbs, freq: new Float32Array(freqBuf), f0: pitch.f0, conf: pitch.conf };
+  }
+
+  function computeWavePeaks(mono, buckets){
+    const peaks = new Float32Array(buckets);
+    const n = mono.length;
+    for(let b=0;b<buckets;b++){
+      const i0 = Math.floor(b*n/buckets), i1 = Math.max(i0+1, Math.floor((b+1)*n/buckets));
+      let pk = 0;
+      for(let i=i0;i<i1;i++){ const a = Math.abs(mono[i]); if(a>pk) pk=a; }
+      peaks[b] = pk;
+    }
+    return peaks;
+  }
+
+  /* Offline analysis of an AudioBuffer. Returns frames ready for computeMetrics(). */
+  async function captureFramesOffline(audioBuffer, onProgress, isCancelled){
+    const sr = audioBuffer.sampleRate;
+    const totalLen = Math.max(1, Math.min(audioBuffer.length, Math.floor(MAX_ANALYZE_SEC * sr)));
+    const channels = audioBuffer.numberOfChannels;
+    const mono = new Float32Array(totalLen);
+    for(let c=0;c<channels;c++){
+      const ch = audioBuffer.getChannelData(c);
+      const len = Math.min(totalLen, ch.length);
+      for(let i=0;i<len;i++) mono[i] += ch[i] / channels;
+    }
+    const wavePeaks = computeWavePeaks(mono, 640);
+
+    const off = new OfflineAudioContext(1, totalLen, sr);
+    const monoBuf = off.createBuffer(1, totalLen, sr);
+    monoBuf.copyToChannel(mono, 0);
+    const src = off.createBufferSource(); src.buffer = monoBuf;
+    const analyser = off.createAnalyser();
+    analyser.fftSize = FFT_SIZE;
+    analyser.smoothingTimeConstant = 0;
+    analyser.minDecibels = -110; analyser.maxDecibels = 0;
+    src.connect(analyser); analyser.connect(off.destination); src.start(0);
+
+    const timeBuf = new Float32Array(FFT_SIZE);
+    const freqBuf = new Float32Array(FFT_SIZE/2);
+    const frames = [];
+    const totalFrames = Math.max(1, Math.floor((totalLen - FFT_SIZE) / HOP) + 1);
+    const pending = [];
+    for(let k=1; k<=totalFrames; k++){
+      const samplePos = k * HOP;
+      if(samplePos >= totalLen - 1024) break;
+      const t = samplePos / sr;
+      pending.push(off.suspend(t).then(() => {
+        frames.push(makeFrame(analyser, timeBuf, freqBuf));
+        if(onProgress) onProgress(frames.length, totalFrames);
+        off.resume();
+      }));
+    }
+    await off.startRendering();
+    await Promise.all(pending);
+    return { frames, sr, monoLen: totalLen, dur: totalLen / sr, wavePeaks };
+  }
+
+  /* ---------------------------------------------------------- metric engine */
+  function computeMetrics(frames, sr, dur){
+    const n = frames.length;
+    const rmsArr = frames.map(f => f.rmsDb);
+    let maxDb = -Infinity;
+    for(const v of rmsArr) if(v > maxDb) maxDb = v;
+    if(!isFinite(maxDb) || maxDb < -90){
+      return { silent: true };
+    }
+    const activeThr = Math.max(maxDb - 25, -72);
+    const active = [], quiet = [];
+    for(let i=0;i<n;i++){ if(rmsArr[i] > activeThr) active.push(i); else quiet.push(i); }
+    if(active.length === 0){ active.push(rmsArr.indexOf(maxDb)); }
+
+    // ---- spectrum averages (active frames) ----
+    const NB = FFT_SIZE / 2;
+    const binHz = sr / FFT_SIZE;
+    const avgPow = new Float64Array(NB);
+    for(const idx of active){
+      const f = frames[idx].freq;
+      for(let b=1; b<NB; b++){
+        const db = f[b];
+        if(db > -160 && isFinite(db)) avgPow[b] += Math.pow(10, db/10);
+      }
+    }
+    let totalPow = 0;
+    for(let b=1; b<NB; b++) totalPow += avgPow[b];
+    const i6k = Math.ceil(6000 / binHz);
+    let airPow = 0;
+    for(let b=i6k; b<NB; b++) airPow += avgPow[b];
+    const airRatio = totalPow > 0 ? airPow / totalPow : 0;
+
+    // roll-off: frequency below which 95% of energy sits
+    let acc = 0, rolloffHz = 0;
+    if(totalPow > 0){
+      for(let b=1; b<NB; b++){ acc += avgPow[b]; if(acc >= 0.95*totalPow){ rolloffHz = b * binHz; break; } }
+    }
+    // average spectrum in dB for the chart
+    const avgDb = new Float32Array(NB);
+    const actN = Math.max(1, active.length);
+    for(let b=0; b<NB; b++) avgDb[b] = avgPow[b] > 0 ? 10*Math.log10(avgPow[b]/actN + 1e-20) : -160;
+
+    // ---- (1) high-frequency cutoff risk ----
+    const logLo = Math.log10(0.03), logHi = Math.log10(0.002);
+    const ratioRisk = clamp((logLo - Math.log10(airRatio + 1e-9)) / (logLo - logHi), 0, 1);
+    const rolloffRisk = clamp((3200 - rolloffHz) / (3200 - 1500), 0, 1);
+    const hfRisk = clamp(0.85*ratioRisk + 0.15*rolloffRisk, 0, 1);
+
+    // ---- (2) background noise in pauses ----
+    let noise;
+    if(quiet.length >= 2){
+      const clipped = quiet.map(i => Math.max(rmsArr[i], -150));
+      const med = median(clipped);
+      const sd = std(clipped);
+      const floorRisk = clamp((-42 - med) / 33, 0, 1);            // -75 dBFS -> 1, -42 -> 0
+      const flatRisk = med < -55 ? clamp((0.5 - sd) / 0.5, 0, 1) : 0;
+      const qRaw = quiet.map(i => rmsArr[i]);
+      const zeroShare = qRaw.filter(v => v <= -150).length / Math.max(1, qRaw.length);
+      noise = { risk: clamp(0.8*floorRisk + 0.2*flatRisk, 0, 1), floorDb: med, stdDb: sd, count: quiet.length, limited: false, digital: med <= -120, zeroShare };
+    } else {
+      noise = { risk: 0.35, limited: true, count: quiet.length, floorDb: null, stdDb: null, digital: false };
+    }
+
+    // ---- (3) loudness variation: compare syllable-interior frames only (frames next to a pause are excluded) ----
+    const isAct = new Uint8Array(n);
+    for(const i of active) isAct[i] = 1;
+    let interior = active.filter(i => i > 0 && i < n - 1 && isAct[i-1] && isAct[i+1]);
+    if(interior.length < 5) interior = active;
+    const interiorSet = new Uint8Array(n);
+    for(const i of interior) interiorSet[i] = 1;
+    const pool = interior.map(i => rmsArr[i]);
+    const loudP10 = percentile(pool, 10), loudP90 = percentile(pool, 90);
+    const loudRange = Math.max(0, loudP90 - loudP10);
+    const loudRisk = clamp((3.0 - loudRange) / (3.0 - 0.8), 0, 1);   // <=0.8dB -> 1, >=3.0dB -> 0
+
+    // ---- (4) pitch variation (syllable-interior voiced frames; fall back to all active if too few) ----
+    const voicedAll = [];
+    const voicedInt = [];
+    for(let i=0;i<n;i++){
+      const f = frames[i];
+      if(f.conf >= 0.60 && f.f0 >= 70 && f.f0 <= 400 && f.rmsDb > activeThr){
+        voicedAll.push(f.f0);
+        if(interiorSet[i]) voicedInt.push(f.f0);
+      }
+    }
+    const voiced = voicedInt.length >= 4 ? voicedInt : voicedAll;
+    let pitch;
+    if(voiced.length >= 4){
+      const med = median(voiced);
+      const st = voiced.map(f => 12*Math.log2(f/med));
+      const sd = std(st);
+      const risk = clamp((0.9 - sd) / (0.9 - 0.15), 0, 1);           // <=0.15 st -> 1, >=0.9 st -> 0
+      pitch = { risk, sdSt: sd, p5p95: percentile(st, 95) - percentile(st, 5), medianHz: med, count: voiced.length, limited: false };
+    } else {
+      pitch = { risk: 0.40, limited: true, count: voiced.length };
+    }
+
+    const maxRisk = Math.max(hfRisk, noise.risk, loudRisk, pitch.risk);
+    const raw = 100 * (WEIGHTS.hf*hfRisk + WEIGHTS.noise*noise.risk + WEIGHTS.loud*loudRisk + WEIGHTS.pitch*pitch.risk)
+              + (maxRisk >= 0.65 ? 10 : 0);   // single strong signal -> at least "주의" floor
+    const score = Math.round(clamp(raw, 0, 100));
+    const grade = score < 35 ? 'safe' : (score < 65 ? 'warn' : 'danger');
+
+    return {
+      silent: false, score, grade, dur,
+      frames: n, active: active.length, quiet: quiet.length,
+      hf: { risk: hfRisk, ratioRisk, rolloffRisk, airRatio, rolloffHz },
+      noise, loud: { risk: loudRisk, rangeDb: loudRange, p10: loudP10, p90: loudP90 },
+      pitch,
+      avgDb, binHz, nyq: sr/2, wavePeaks: null
+    };
+  }
+
+  /* ------------------------------------------------------- report copywriter */
+  function levelOf(risk){ return risk < 0.30 ? 'low' : (risk < 0.65 ? 'mid' : 'high'); }
+  const LEVEL_KO = { low: '자연스러움', mid: '부분 의심', high: '강한 의심', na: '참고' };
+
+  function buildReport(m, meta){
+    const ev = [];
+    // (1) HF
+    {
+      const r = m.hf.risk, lv = levelOf(r);
+      const pct = m.hf.airRatio * 100;
+      const pctTxt = pct < 0.01 ? pct.toFixed(4) : (pct < 1 ? pct.toFixed(2) : pct.toFixed(1));
+      const ro = (m.hf.rolloffHz/1000).toFixed(1);
+      let text;
+      if(lv === 'low') text = `자연 음성에서 기대되는 수준의 고주파가 살아 있습니다. 에너지의 95%가 ${ro}kHz 아래에 퍼져 있고, 공기 소리와 'ㅅ·ㅈ' 자음의 결이 남아 있습니다.`;
+      else if(lv === 'mid') text = `6kHz 이상 고주파 비율이 ${pctTxt}%로 다소 낮습니다. 통화 품질·압축 때문일 수도 있지만, 합성 음성의 고주파 차단 신호일 수도 있습니다(95% 에너지 구간 ${ro}kHz).`;
+      else text = `6kHz 이상 고주파가 ${pctTxt}%에 불과합니다. 에너지의 95%가 ${ro}kHz 아래에 몰려 있어, AI 합성 음성에서 흔한 고주파 차단 패턴과 일치합니다.`;
+      ev.push({ key:'hf', idx:'01', name:'고주파 대역 에너지 (6kHz↑)', value:`${pctTxt}% · 롤오프 ${ro}kHz`, level:lv, risk:r, text, limited:false });
+    }
+    // (2) Noise
+    {
+      const nz = m.noise; let lv, value, text;
+      if(nz.limited){
+        lv = 'na'; value = '측정 제한 (무음 구간 부족)';
+        text = `말이 끊이지 않아 무음 구간이 거의 없습니다(${nz.count}프레임). 이 항목은 참고값으로만 반영했습니다.`;
+      } else if(nz.digital){
+        lv = 'high'; value = '디지털 무음 (−∞ dBFS)';
+        const zs = Math.round((nz.zeroShare || 0) * 100);
+        text = `무음 구간의 ${zs}%가 완전한 디지털 0(−∞ dBFS)으로 측정됐습니다. 실제 마이크 녹음에는 공기 소음이 항상 섞이므로, 배경이 '완벽한 무음'이면 합성 음성일 가능성이 높습니다.`;
+      } else {
+        lv = levelOf(nz.risk);
+        value = `${fmt(nz.floorDb,1)} dBFS · 변동 ±${fmt(nz.stdDb,1)}dB`;
+        if(lv === 'low') text = `무음 구간에 자연스러운 공기 소음이 일정하게 깔려 있습니다. 실제 공간에서 마이크로 녹음된 음성의 특징입니다.`;
+        else if(lv === 'mid') text = `무음 구간 배경 소음이 ${fmt(nz.floorDb,1)} dBFS로 적은 편입니다. 조용한 스튜디오일 수도 있지만, 합성 신호일 수도 있습니다.`;
+        else text = `무음 구간 소음이 ${fmt(nz.floorDb,1)} dBFS로 매우 낮고 변동도 ${fmt(nz.stdDb,1)}dB뿐입니다. 실제 마이크 환경에서는 보기 힘든 수준입니다.`;
+      }
+      ev.push({ key:'noise', idx:'02', name:'무음 구간 배경 소음', value, level:lv, risk:nz.risk, text, limited:nz.limited });
+    }
+    // (3) Loudness
+    {
+      const ld = m.loud, lv = levelOf(ld.risk), rng = fmt(ld.rangeDb, 1);
+      let text;
+      if(lv === 'low') text = `말소리 크기의 강약이 ${rng}dB로 자연스럽게 살아 있습니다. 힘주어 말하는 음절과 흘려 말하는 음절의 차이가 분명합니다.`;
+      else if(lv === 'mid') text = `음량 변동 폭이 ${rng}dB로 다소 균일합니다. 또박또박 읽은 녹음일 수도 있지만, 기계적 반복 신호일 수도 있습니다.`;
+      else text = `크기 변화가 ${rng}dB에 불과해 모든 음절이 거의 같은 크기로 반복됩니다. 사람의 말하기에서는 나오기 어려운 기계적 균일함입니다.`;
+      ev.push({ key:'loud', idx:'03', name:'음량 변동 폭', value:`${rng} dB`, level:lv, risk:ld.risk, text, limited:false });
+    }
+    // (4) Pitch
+    {
+      const p = m.pitch; let lv, value, text;
+      if(p.limited){
+        lv = 'na'; value = `측정 제한 (유성음 ${p.count}프레임)`;
+        text = `높낮이를 안정적으로 잴 수 있는 유성음 구간이 적습니다. 이 항목은 참고값으로만 반영했습니다.`;
+      } else {
+        lv = levelOf(p.risk); value = `변동 ${fmt(p.sdSt,2)} 반음 · 중앙값 ${Math.round(p.medianHz)}Hz`;
+        if(lv === 'low') text = `목소리 높낮이가 표준편차 ${fmt(p.sdSt,2)} 반음으로 자연스럽게 움직입니다. 억양의 오르내림이 살아 있습니다.`;
+        else if(lv === 'mid') text = `높낮이 변동이 ${fmt(p.sdSt,2)} 반음으로 다소 평평합니다. 차분히 읽은 음성일 수도 있지만, 합성 특유의 얇은 억양일 수도 있습니다.`;
+        else text = `높낮이 변동이 ${fmt(p.sdSt,2)} 반음으로 거의 고정되어 있습니다. 합성 음성 특유의 '평평한 억양' 신호입니다.`;
+      }
+      ev.push({ key:'pitch', idx:'04', name:'피치(높낮이) 변동', value, level:lv, risk:p.risk, text, limited:p.limited });
+    }
+
+    let title, desc, gradeKo;
+    if(m.grade === 'safe'){
+      gradeKo = '안전';
+      title = '뚜렷한 합성 신호가 발견되지 않았습니다';
+      desc = '4가지 음향 신호가 모두 자연 음성에서 흔히 보이는 범위 안에 있습니다. 다만 1차 판별 결과는 참고용이며, 돈을 요구하는 전화·메시지는 반드시 본인이 아는 번호로 다시 확인하세요.';
+    } else if(m.grade === 'warn'){
+      gradeKo = '주의';
+      title = '일부 합성 의심 신호가 있습니다';
+      desc = '몇 가지 지표가 AI 합성 음성에서 자주 보이는 패턴과 겹칩니다. 금전 요구·개인정보 요청이 있다면 통화를 끊고, 상대가 주장하는 번호가 아닌 본인이 아는 번호로 재확인하세요.';
+    } else {
+      gradeKo = '위험';
+      title = 'AI 합성 음성의 특징이 뚜렷합니다';
+      desc = '여러 지표가 AI 합성 음성에서 흔히 나타나는 패턴과 일치합니다. 이 음성만 믿고 송금·개인정보 제공·비밀번호 입력을 절대 하지 마세요. 다른 경로로 본인에게 직접 확인하세요.';
+    }
+    return { score:m.score, grade:m.grade, gradeKo, title, desc, evidence:ev, meta:meta || {} };
+  }
+
+  /* ======================================================================
+     3. UI rendering
+     ====================================================================== */
+  function setStatus(text, cls){
+    els.status.textContent = text;
+    els.status.className = 'app-status' + (cls ? ' ' + cls : '');
+  }
+  function clearError(){ els.errorBox.classList.add('hidden'); els.errorBox.textContent = ''; }
+  function showError(msg){
+    els.errorBox.textContent = msg;
+    els.errorBox.classList.remove('hidden');
+    setStatus('입력 확인 필요', 'err');
+  }
+  function setBusy(b){
+    state.busy = b;
+    els.sampleNatural.disabled = b;
+    els.sampleAi.disabled = b;
+  }
+  function showState(which){
+    els.resultEmpty.classList.toggle('hidden', which !== 'empty');
+    els.resultProcessing.classList.toggle('hidden', which !== 'processing');
+    els.resultPanel.classList.toggle('hidden', which !== 'result');
+  }
+  function setProgress(processed, total){
+    const pct = clamp(Math.round(processed / Math.max(1,total) * 100), 0, 100);
+    els.progressBar.style.width = pct + '%';
+    els.progressWrap.setAttribute('aria-valuenow', String(pct));
+    const steps = els.processSteps.querySelectorAll('div');
+    const stage = processed <= 0 ? 0 : processed >= total ? 3 : (processed / total < 0.75 ? 1 : 2);
+    steps.forEach((d, i) => { d.classList.toggle('done', i < stage); d.classList.toggle('now', i === stage); });
+  }
+
+  function showFileMeta(name, info){
+    if(!name){ els.fileMeta.classList.add('hidden'); return; }
+    els.fmName.textContent = name;
+    els.fmInfo.textContent = info || '';
+    els.fileMeta.classList.remove('hidden');
+  }
+
+  function renderMetrics(report){
+    const html = report.evidence.map(e => {
+      const pct = Math.round(clamp(e.risk, 0, 1) * 100);
+      return `<div class="metric" data-key="${e.key}" data-level="${e.level}">
+        <div class="metric-top">
+          <span class="metric-idx">${e.idx}</span>
+          <span class="metric-name">${e.name}</span>
+          <span class="metric-chip ${e.level}">${LEVEL_KO[e.level]}</span>
+        </div>
+        <div class="metric-bar"><i style="width:${pct}%"></i></div>
+        <p class="metric-ev"><strong>${e.value}</strong> — ${e.text}</p>
+      </div>`;
+    }).join('');
+    els.metricsList.innerHTML = html;
+  }
+
+  function animateGauge(score, grade, animate){
+    const arcLen = 395.84;
+    const targetOffset = arcLen * (1 - clamp(score, 0, 100) / 100);
+    const color = COLORS[grade];
+    cancelAnimationFrame(state.gaugeRaf);
+    els.gaugeArc.setAttribute('stroke', color);
+    els.gaugeNum.style.color = grade === 'safe' ? '#c9ffe9' : (grade === 'warn' ? '#ffe3b0' : '#ffd0d9');
+    if(!animate){
+      els.gaugeArc.setAttribute('stroke-dashoffset', String(targetOffset));
+      els.gaugeNum.innerHTML = score + '<small>%</small>';
+      return;
+    }
+    const start = performance.now(), durMs = 850, from = arcLen;
+    const tick = (now) => {
+      const u = clamp((now - start) / durMs, 0, 1), e = 1 - Math.pow(1-u, 3);
+      els.gaugeArc.setAttribute('stroke-dashoffset', String(from + (targetOffset - from) * e));
+      els.gaugeNum.innerHTML = Math.round(score * e) + '<small>%</small>';
+      if(u < 1) state.gaugeRaf = requestAnimationFrame(tick);
+    };
+    state.gaugeRaf = requestAnimationFrame(tick);
+  }
+
+  /* ------------------------------------------------------------- charts */
+  function setupCanvas(canvas){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
+    if(canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)){
+      canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawWave(canvas, peaks, dur, reveal){
+    if(!peaks) return;
+    const { ctx, w, h } = setupCanvas(canvas);
+    const padL = 8, padR = 8, padT = 12, padB = 24;
+    const cw = w - padL - padR, ch = h - padT - padB;
+    const mid = padT + ch/2, half = ch/2 - 1;
+    // grid
+    ctx.strokeStyle = 'rgba(130,170,230,.09)'; ctx.lineWidth = 1;
+    for(let i=0;i<=4;i++){ const y = padT + ch*i/4 + .5; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w-padR, y); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(130,170,230,.18)';
+    ctx.beginPath(); ctx.moveTo(padL, mid+.5); ctx.lineTo(w-padR, mid+.5); ctx.stroke();
+    const rv = clamp(reveal, 0, 1);
+    const cols = Math.max(1, Math.floor(cw * rv));
+    if(cols > 0 && peaks.length){
+      const grad = ctx.createLinearGradient(0, padT, 0, padT+ch);
+      grad.addColorStop(0, 'rgba(57,213,255,.42)');
+      grad.addColorStop(.5, 'rgba(57,213,255,.22)');
+      grad.addColorStop(1, 'rgba(91,124,250,.10)');
+      ctx.beginPath();
+      for(let x=0; x<=cols; x++){
+        const idx = Math.min(peaks.length-1, Math.floor(x / cw * peaks.length));
+        const y = mid - peaks[idx] * half;
+        if(x===0) ctx.moveTo(padL+x, y); else ctx.lineTo(padL+x, y);
+      }
+      for(let x=cols; x>=0; x--){
+        const idx = Math.min(peaks.length-1, Math.floor(x / cw * peaks.length));
+        const y = mid + peaks[idx] * half;
+        ctx.lineTo(padL+x, y);
+      }
+      ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+      ctx.beginPath();
+      for(let x=0; x<=cols; x++){
+        const idx = Math.min(peaks.length-1, Math.floor(x / cw * peaks.length));
+        const y = mid - peaks[idx] * half;
+        if(x===0) ctx.moveTo(padL+x, y); else ctx.lineTo(padL+x, y);
+      }
+      ctx.strokeStyle = '#7eeaff'; ctx.lineWidth = 1.2; ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(57,213,255,.7)'; ctx.shadowBlur = 7; ctx.stroke(); ctx.shadowBlur = 0;
+    }
+    // scan line
+    if(rv < 1){
+      const sx = padL + cw*rv;
+      ctx.strokeStyle = 'rgba(180,240,255,.9)'; ctx.lineWidth = 1.5;
+      ctx.shadowColor = 'rgba(57,213,255,.9)'; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.moveTo(sx, padT); ctx.lineTo(sx, padT+ch); ctx.stroke(); ctx.shadowBlur = 0;
+    }
+    // axis labels
+    ctx.fillStyle = '#63758f'; ctx.font = '10px ui-monospace, monospace'; ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left'; ctx.fillText('0.0s', padL, h - 7);
+    ctx.textAlign = 'right'; ctx.fillText(dur.toFixed(1) + 's', w - padR, h - 7);
+    ctx.textAlign = 'center'; ctx.fillText('파형 진폭', padL + cw/2, h - 7);
+  }
+
+  function drawSpectrum(canvas, avgDb, binHz, nyq, reveal){
+    if(!avgDb) return;
+    const { ctx, w, h } = setupCanvas(canvas);
+    const padL = 34, padR = 10, padT = 14, padB = 24;
+    const cw = w - padL - padR, ch = h - padT - padB;
+    const maxHz = Math.min(12000, nyq);
+    const dbMin = -100, dbMax = 0;
+    const xOf = (hz) => padL + clamp(hz / maxHz, 0, 1) * cw;
+    const yOf = (db) => padT + (1 - clamp((db - dbMin) / (dbMax - dbMin), 0, 1)) * ch;
+    // horizontal dB grid
+    ctx.font = '9.5px ui-monospace, monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+    for(let db = 0; db >= -80; db -= 20){
+      const y = Math.round(yOf(db)) + .5;
+      ctx.strokeStyle = 'rgba(130,170,230,.09)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillStyle = '#576a86'; ctx.fillText(db === 0 ? '0dB' : String(db), padL - 5, y);
+    }
+    // high-frequency zone (>= 6kHz)
+    const x6 = xOf(6000);
+    ctx.fillStyle = 'rgba(255,77,109,.075)';
+    ctx.fillRect(x6, padT, (w - padR) - x6, ch);
+    ctx.save(); ctx.beginPath(); ctx.rect(x6, padT, (w - padR) - x6, ch); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,100,125,.16)'; ctx.lineWidth = 1;
+    for(let xx = x6 - ch; xx < w; xx += 7){
+      ctx.beginPath(); ctx.moveTo(xx, padT + ch); ctx.lineTo(xx + ch, padT); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,110,135,.75)'; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(x6 + .5, padT); ctx.lineTo(x6 + .5, padT + ch); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#ff8fa3'; ctx.font = '9.5px ui-monospace, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('6 kHz', x6 + 5, padT + 2);
+    // spectrum path
+    const rv = clamp(reveal, 0, 1);
+    const uptoHz = maxHz * rv;
+    if(rv > 0){
+      const stepPx = 2;
+      const pts = [];
+      for(let x=0; x<=cw*rv; x+=stepPx){
+        const hz = (x / cw) * maxHz;
+        const bidx = hz / binHz;
+        const b0 = Math.floor(bidx), frac = bidx - b0;
+        let db = -120;
+        if(b0 < avgDb.length - 1) db = avgDb[b0] * (1-frac) + avgDb[b0+1] * frac;
+        else if(b0 < avgDb.length) db = avgDb[b0];
+        if(!isFinite(db) || db < dbMin) db = dbMin;
+        pts.push([padL + x, yOf(db)]);
+      }
+      if(pts.length > 1){
+        ctx.beginPath(); ctx.moveTo(pts[0][0], padT + ch);
+        for(const p of pts) ctx.lineTo(p[0], p[1]);
+        ctx.lineTo(pts[pts.length-1][0], padT + ch); ctx.closePath();
+        const g = ctx.createLinearGradient(0, padT, 0, padT + ch);
+        g.addColorStop(0, 'rgba(57,213,255,.34)'); g.addColorStop(1, 'rgba(57,213,255,.02)');
+        ctx.fillStyle = g; ctx.fill();
+        ctx.beginPath(); pts.forEach((p,i)=> i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+        ctx.strokeStyle = '#7eeaff'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+        ctx.shadowColor = 'rgba(57,213,255,.65)'; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0;
+      }
+      // scan line
+      if(rv < 1){
+        ctx.strokeStyle = 'rgba(180,240,255,.9)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(padL + cw*rv, padT); ctx.lineTo(padL + cw*rv, padT+ch); ctx.stroke();
+      }
+    }
+    // x ticks
+    ctx.fillStyle = '#63758f'; ctx.font = '9.5px ui-monospace, monospace'; ctx.textBaseline = 'top'; ctx.textAlign = 'center';
+    for(const hz of [0, 2000, 4000, 6000, 8000, 10000, 12000]){
+      if(hz > maxHz) continue;
+      const x = xOf(hz);
+      ctx.strokeStyle = 'rgba(130,170,230,.14)'; ctx.beginPath(); ctx.moveTo(x+.5, padT+ch); ctx.lineTo(x+.5, padT+ch+4); ctx.stroke();
+      const label = hz === 0 ? '0' : (hz >= 1000 ? (hz/1000) + 'k' : String(hz));
+      ctx.textAlign = hz === 0 ? 'left' : (hz === maxHz ? 'right' : 'center');
+      ctx.fillText(label, hz === 0 ? padL : (hz === maxHz ? w - padR : x), padT + ch + 7);
+    }
+  }
+
+  function redrawCharts(reveal){
+    const res = state.result; if(!res) return;
+    const r = typeof reveal === 'number' ? reveal : 1;
+    drawWave(els.waveCanvas, res.wavePeaks, res.dur, r);
+    drawSpectrum(els.specCanvas, res.avgDb, res.binHz, res.nyq, r);
+  }
+
+  /* --------------------------------------------------------- result render */
+  function renderResult(m, meta, opts){
+    opts = opts || {};
+    const report = buildReport(m, meta);
+    // persist chart data
+    state.result = {
+      report, wavePeaks: meta.wavePeaks, avgDb: m.avgDb, binHz: m.binHz, nyq: m.nyq, dur: m.dur, meta
+    };
+    // meta row
+    const mk = document.createElement('span');
+    els.analysisMeta.innerHTML = '';
+    const bits = [
+      ['입력', meta.label || '오디오'],
+      ['길이', fmt(meta.origDur || m.dur, 1) + '초'],
+      ['분석', (meta.truncated ? '앞 ' + fmt(m.dur,1) + '초' : fmt(m.dur,1) + '초')],
+      ['프레임', String(m.frames)],
+      ['FFT', FFT_SIZE + ' · ' + Math.round(1000 * HOP / (meta.sampleRate || 44100)) + 'ms 간격']
+    ];
+    for(const [k, v] of bits){
+      const s = document.createElement('span');
+      const b = document.createElement('b'); b.textContent = k;
+      s.appendChild(b); s.appendChild(document.createTextNode(' ' + v));
+      els.analysisMeta.appendChild(s);
+    }
+    // gauge + verdict
+    els.gradeBadge.className = 'grade-badge ' + report.grade;
+    els.gradeBadge.textContent = report.gradeKo + ' · ' + report.score + '%';
+    els.verdictTitle.textContent = report.title;
+    els.verdictDesc.textContent = report.desc;
+    els.riskMarker.style.left = report.score + '%';
+    animateGauge(report.score, report.grade, !opts.live);
+    renderMetrics(report);
+    els.waveInfo.textContent = `${fmt(m.dur,1)}s · ${meta.label || ''}`;
+
+    showState('result');
+    // reveal animation for charts
+    cancelAnimationFrame(state.revealRaf);
+    state.reveal = opts.live ? 1 : 0;
+    if(opts.live){ redrawCharts(1); }
+    else {
+      const t0 = performance.now(), d = 750;
+      const step = (now) => {
+        const u = clamp((now - t0)/d, 0, 1), e = 1 - Math.pow(1-u, 2.2);
+        state.reveal = e; redrawCharts(e);
+        if(u < 1) state.revealRaf = requestAnimationFrame(step);
+      };
+      state.revealRaf = requestAnimationFrame(step);
+    }
+  }
+
+  /* ======================================================================
+     4. Pipelines: samples / files / mic
+     ====================================================================== */
+  async function analyzeAudioBuffer(audioBuffer, meta){
+    const token = ++state.runToken;
+    clearError();
+    setBusy(true);
+    showState('processing');
+    const origDur = audioBuffer.duration;
+    const truncated = origDur > MAX_ANALYZE_SEC + 0.05;
+    els.scanTitle.textContent = '주파수 지문을 분석하는 중…';
+    els.scanSub.textContent = truncated ? `파일이 길어 앞 ${MAX_ANALYZE_SEC}초 구간을 분석합니다.` : '0.05초 프레임마다 FFT를 계산하고 있습니다.';
+    setProgress(0, 1);
+    setStatus('분석 중…', 'busy');
+
+    try {
+      const cap = await captureFramesOffline(audioBuffer, (p, t) => { if(token === state.runToken) setProgress(p, t); }, () => token !== state.runToken);
+      if(token !== state.runToken) return; // superseded by a newer request
+      const sr = cap.sr;
+      const m = computeMetrics(cap.frames, sr, cap.dur);
+      if(m.silent){
+        setBusy(false);
+        showState('empty');
+        showError('음성이 감지되지 않았습니다. 완전히 무음인 파일이거나 소리가 너무 작습니다. 소리가 담긴 파일로 다시 시도해 주세요.');
+        return;
+      }
+      m.wavePeaks = cap.wavePeaks;
+      setProgress(1, 1);
+      renderResult(m, {
+        label: meta.label, origDur, truncated, sampleRate: sr, wavePeaks: cap.wavePeaks
+      });
+      setStatus('분석 완료 · ' + (m.grade === 'safe' ? '안전' : m.grade === 'warn' ? '주의' : '위험'), m.grade === 'safe' ? 'ok' : 'busy');
+      setBusy(false);
+    } catch(err){
+      console.warn('[FakeGuard]', err);
+      if(token !== state.runToken) return;
+      setBusy(false);
+      showState('empty');
+      showError('분석 중 문제가 발생했습니다. 다른 파일로 다시 시도해 주세요. (' + (err && err.message ? err.message : '알 수 없는 오류') + ')');
+    }
+  }
+
+  async function runSample(kind){
+    if(state.mic.active) stopMic();
+    const token = ++state.runToken;
+    setBusy(true);
+    clearError();
+    showState('processing');
+    els.scanTitle.textContent = '내장 테스트 샘플을 준비하는 중…';
+    els.scanSub.textContent = kind === 'ai' ? 'AI 합성 의심 음성 버퍼를 생성합니다.' : '자연 사람 목소리 버퍼를 생성합니다.';
+    setProgress(0, 1);
+    setStatus('샘플 생성 중…', 'busy');
+    showFileMeta(null);
+    try {
+      const buf = await getSampleBuffer(kind);
+      if(token !== state.runToken) return;
+      const name = kind === 'ai' ? 'sample-b-ai-voice.wav' : 'sample-a-natural-voice.wav';
+      showFileMeta(name, `${fmt(buf.duration,1)}s · 44.1kHz · 내장 생성`);
+      await analyzeAudioBuffer(buf, { label: name });
+    } catch(err){
+      console.warn('[FakeGuard]', err);
+      setBusy(false); showState('empty');
+      showError('내장 샘플을 만드는 중 문제가 발생했습니다. 브라우저를 새로고침해 주세요.');
+    }
+  }
+
+  function isAudioFile(file){
+    if(!file) return false;
+    if(file.type && file.type.startsWith('audio/')) return true;
+    if(file.type === 'video/webm' || file.type === 'video/mp4') return true;
+    return AUDIO_EXT.test(file.name || '');
+  }
+
+  async function handleFile(file){
+    if(state.mic.active) stopMic();
+    clearError();
+    if(!file) return;
+    if(!isAudioFile(file)){
+      showError('오디오 파일만 분석할 수 있습니다. .mp3, .wav, .m4a 형식의 음성 파일을 올려 주세요.');
+      return;
+    }
+    if(file.size > MAX_FILE_BYTES){
+      showError('파일이 너무 큽니다(최대 60MB). 30초 이내 구간만 잘라서 올려 주세요.');
+      return;
+    }
+    const token = ++state.runToken;
+    setBusy(true);
+    showState('processing');
+    els.scanTitle.textContent = '오디오 파일을 해독하는 중…';
+    els.scanSub.textContent = file.name;
+    setProgress(0, 1);
+    setStatus('파일 해독 중…', 'busy');
+    showFileMeta(file.name, (file.size/1024/1024 < 1 ? Math.max(1, Math.round(file.size/1024)) + 'KB' : fmt(file.size/1024/1024, 1) + 'MB'));
+    try {
+      const ab = await file.arrayBuffer();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const dec = new Ctx();
+      let buf;
+      try {
+        buf = await dec.decodeAudioData(ab);
+      } finally {
+        if(dec && dec.close) dec.close().catch(()=>{});
+      }
+      if(token !== state.runToken) return;
+      if(buf.duration < MIN_AUDIO_SEC){
+        setBusy(false); showState('empty');
+        showError(`오디오가 너무 짧습니다(${fmt(buf.duration,2)}초). 최소 ${MIN_AUDIO_SEC}초 이상의 음성이 필요합니다.`);
+        return;
+      }
+      showFileMeta(file.name, `${fmt(buf.duration,1)}s · ${Math.round(buf.sampleRate/100)/10}kHz${buf.numberOfChannels>1?' · 스테레오':''}`);
+      await analyzeAudioBuffer(buf, { label: file.name });
+    } catch(err){
+      console.warn('[FakeGuard]', err);
+      if(token !== state.runToken) return;
+      setBusy(false); showState('empty');
+      showError('이 파일의 소리를 읽을 수 없습니다. 지원 형식(.mp3, .wav, .m4a, .ogg, .flac)인지, 파일이 손상되지 않았는지 확인해 주세요.');
+    }
+  }
+
+  /* --------------------------------------------------------------- live mic */
+  function stopMic(){
+    const mic = state.mic;
+    if(!mic.active) return;
+    mic.active = false;
+    if(mic.timer) clearInterval(mic.timer);
+    if(mic.stream) mic.stream.getTracks().forEach(t => { try{ t.stop(); }catch(e){} });
+    if(mic.ctx && mic.ctx.close) mic.ctx.close().catch(()=>{});
+    mic.stream = null; mic.ctx = null; mic.source = null; mic.analyser = null; mic.timer = null; mic.frames = [];
+    els.micBtn.classList.remove('recording');
+    els.micBtn.setAttribute('aria-pressed', 'false');
+    els.micBtnLabel.textContent = '마이크로 실시간 검사';
+    if(state.busy) setBusy(false);
+  }
+
+  async function startMic(){
+    clearError();
+    if(state.mic.active){ stopMic(); setStatus('대기 중'); return; }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      showError('이 브라우저에서는 마이크를 사용할 수 없습니다. 오디오 파일 업로드를 이용해 주세요.');
+      return;
+    }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    } catch(err){
+      showError('마이크 권한을 사용할 수 없습니다. 브라우저 주소창의 마이크 권한을 허용하거나, 오디오 파일 업로드를 이용해 주세요.');
+      return;
+    }
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Ctx();
+      await ctx.resume();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = FFT_SIZE; analyser.smoothingTimeConstant = 0;
+      analyser.minDecibels = -110; analyser.maxDecibels = 0;
+      src.connect(analyser);
+      const mic = state.mic;
+      mic.active = true; mic.stream = stream; mic.ctx = ctx; mic.source = src; mic.analyser = analyser;
+      mic.frames = []; mic.sampleRate = ctx.sampleRate; mic.token = ++state.runToken;
+      els.micBtn.classList.add('recording');
+      els.micBtn.setAttribute('aria-pressed', 'true');
+      els.micBtnLabel.textContent = '마이크 검사 중지';
+      showFileMeta(null);
+      showState('processing');
+      els.scanTitle.textContent = '마이크 입력을 듣고 있습니다…';
+      els.scanSub.textContent = '3~5초 정도 평소처럼 말해 주세요. 실시간으로 4가지 신호를 계산합니다.';
+      els.progressBar.style.width = '35%';
+      setStatus('실시간 듣는 중…', 'busy');
+      const timeBuf = new Float32Array(FFT_SIZE), freqBuf = new Float32Array(FFT_SIZE/2);
+      let liveTick = 0;
+      mic.timer = setInterval(() => {
+        if(!mic.active || !mic.analyser) return;
+        mic.frames.push(makeFrame(analyser, timeBuf, freqBuf));
+        const maxKeep = 80; // ~5.5 s
+        if(mic.frames.length > maxKeep) mic.frames.splice(0, mic.frames.length - maxKeep);
+        liveTick++;
+        els.progressBar.style.width = Math.min(100, 20 + mic.frames.length * 2) + '%';
+        if(mic.frames.length >= 28 && liveTick % 6 === 0){
+          const dur = mic.frames.length * (HOP / mic.sampleRate);
+          const m = computeMetrics(mic.frames, mic.sampleRate, dur);
+          if(m.silent){ setStatus('소리가 감지되지 않음', 'busy'); return; }
+          // build peaks from per-frame peak for the live waveform
+          const peaks = new Float32Array(320);
+          for(let b=0;b<peaks.length;b++){
+            const fi = Math.min(mic.frames.length-1, Math.floor(b/peaks.length*mic.frames.length));
+            peaks[b] = clamp(mic.frames[fi].peakAbs, 0, 1);
+          }
+          m.wavePeaks = peaks;
+          renderResult(m, { label:'마이크 실시간', origDur:dur, truncated:false, sampleRate:mic.sampleRate, wavePeaks:peaks }, { live:true });
+          setStatus('실시간 분석 중 · ' + (m.grade === 'safe' ? '안전' : m.grade === 'warn' ? '주의' : '위험'), m.grade === 'safe' ? 'ok' : 'busy');
+        }
+      }, 65);
+    } catch(err){
+      console.warn('[FakeGuard]', err);
+      if(stream) stream.getTracks().forEach(t => t.stop());
+      showError('마이크를 시작하지 못했습니다. 다른 앱이 마이크를 쓰고 있는지 확인해 주세요.');
+    }
+  }
+
+  /* ======================================================================
+     5. Report copying
+     ====================================================================== */
+  function buildReportText(){
+    const res = state.result; if(!res) return '';
+    const r = res.report;
+    const lines = [
+      '[FakeGuard 1차 판별 리포트]',
+      `위험도: ${r.score}% (${r.gradeKo}) — ${r.title}`,
+      `입력: ${r.meta.label || '오디오'} · 분석 길이: ${fmt(res.dur,1)}초 · 프레임 ${res.meta.frames || '-'}`,
+      '',
+      ...r.evidence.map(e => `${e.idx}. ${e.name}: ${e.value} [${LEVEL_KO[e.level]}] — ${e.text}`),
+      '',
+      '※ 현재 1차 시제품은 브라우저 내 음향 주파수·패턴 기반 1차 판별 엔진이며, 결과는 참고용입니다. 금전·개인정보 요청은 반드시 다른 경로로 재확인하세요.',
+      '(FakeGuard v0.1 · Apex Core Industries)'
+    ];
+    return lines.join('\n');
+  }
+  async function copyText(text){
+    try {
+      if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; }
+    } catch(e){ /* fall through */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch(e){ return false; }
+  }
+
+  /* ======================================================================
+     6. Event wiring
+     ====================================================================== */
+  // samples
+  els.sampleNatural.addEventListener('click', () => runSample('natural'));
+  els.sampleAi.addEventListener('click', () => runSample('ai'));
+
+  // dropzone
+  els.dropzone.addEventListener('click', () => { if(!state.mic.active) els.fileInput.click(); });
+  els.dropzone.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); els.fileInput.click(); } });
+  els.fileInput.addEventListener('change', () => { const f = els.fileInput.files && els.fileInput.files[0]; if(f) handleFile(f); els.fileInput.value = ''; });
+  ['dragenter','dragover'].forEach(evt => els.dropzone.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); els.dropzone.classList.add('drag'); }));
+  ['dragleave','dragend'].forEach(evt => els.dropzone.addEventListener(evt, (e) => { e.preventDefault(); els.dropzone.classList.remove('drag'); }));
+  els.dropzone.addEventListener('drop', (e) => {
+    e.preventDefault(); e.stopPropagation(); els.dropzone.classList.remove('drag');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) handleFile(f);
+  });
+
+  // mic
+  els.micBtn.addEventListener('click', startMic);
+
+  // reset
+  els.resetBtn.addEventListener('click', () => {
+    if(state.mic.active) stopMic();
+    ++state.runToken;
+    state.result = null; cancelAnimationFrame(state.revealRaf); cancelAnimationFrame(state.gaugeRaf);
+    clearError(); showFileMeta(null); showState('empty'); setBusy(false);
+    setStatus('분석 대기 중');
+    els.progressBar.style.width = '0%';
+    drawWave(els.waveCanvas, null, 1, 0); drawSpectrum(els.specCanvas, null, 1, 1, 0);
+  });
+
+  // copy report
+  els.copyReportBtn.addEventListener('click', async () => {
+    const txt = buildReportText(); if(!txt) return;
+    const ok = await copyText(txt);
+    toast(ok ? '판별 리포트가 복사되었습니다' : '복사에 실패했습니다. 길게 눌러 직접 복사해 주세요.');
+  });
+
+  // charts on resize
+  let rzT = null;
+  window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => redrawCharts(state.result ? (state.reveal < 1 ? 1 : state.reveal) : 1), 90); });
+
+  // mobile nav
+  const navToggle = $('#navToggle'), mobileNav = $('#mobileNav');
+  navToggle.addEventListener('click', () => {
+    const open = mobileNav.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+  });
+  mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { mobileNav.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false'); }));
+
+  /* ------------------------------------------------------------ demo form */
+  const form = $('#demoForm'), successBox = $('#formSuccess'), successSummary = $('#successSummary');
+  const fields = {
+    company: { el: $('#company'), wrap: $('#fCompany'), err: $('#errCompany'), msg: '회사명을 입력해 주세요.' },
+    name: { el: $('#name'), wrap: $('#fName'), err: $('#errName'), msg: '담당자 성함을 입력해 주세요.' },
+    email: { el: $('#email'), wrap: $('#fEmail'), err: $('#errEmail'), msg: '업무용 이메일을 입력해 주세요.' },
+    title: { el: $('#title'), wrap: $('#fTitle'), err: null, msg: '' },
+    size: { el: $('#size'), wrap: $('#fSize'), err: null, msg: '' },
+    message: { el: $('#message'), wrap: $('#fMessage'), err: null, msg: '' }
+  };
+  function validateField(key){
+    const f = fields[key];
+    const v = (f.el.value || '').trim();
+    let msg = '';
+    if(key === 'company' && !v) msg = f.msg;
+    if(key === 'name' && !v) msg = f.msg;
+    if(key === 'email'){
+      if(!v) msg = f.msg;
+      else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) msg = '이메일 형식을 확인해 주세요. 예: name@company.com';
+    }
+    if(f.wrap) f.wrap.classList.toggle('invalid', !!msg);
+    if(f.err) f.err.textContent = msg;
+    return !msg;
+  }
+  Object.keys(fields).forEach(k => {
+    const el = fields[k].el;
+    el.addEventListener('input', () => { if(fields[k].wrap.classList.contains('invalid')) validateField(k); });
+    el.addEventListener('blur', () => { if(el.value.trim()) validateField(k); });
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let firstBad = null, ok = true;
+    for(const k of ['company','name','email']){
+      const good = validateField(k);
+      if(!good){ ok = false; if(!firstBad) firstBad = fields[k].el; }
+    }
+    if(!ok){ if(firstBad) firstBad.focus(); return; }
+    const lead = {
+      company: fields.company.el.value.trim(), name: fields.name.el.value.trim(), email: fields.email.el.value.trim(),
+      title: fields.title.el.value.trim(), size: fields.size.el.value, message: fields.message.el.value.trim(),
+      savedAt: new Date().toISOString()
+    };
+    state.lead = lead;
+    try { localStorage.setItem('fakeguard_demo_lead', JSON.stringify(lead)); } catch(err){ /* storage may be blocked */ }
+    successSummary.textContent = `회사명: ${lead.company}\n담당자: ${lead.name}${lead.title ? ' (' + lead.title + ')' : ''}\n이메일: ${lead.email}${lead.size ? '\n관심 분야: ' + lead.size : ''}${lead.message ? '\n문의: ' + lead.message : ''}`;
+    form.classList.add('hidden');
+    successBox.classList.remove('hidden');
+    toast('데모 신청 내용이 이 브라우저에 저장되었습니다');
+  });
+  $('#newLeadBtn').addEventListener('click', () => {
+    form.reset();
+    Object.keys(fields).forEach(k => { fields[k].wrap.classList.remove('invalid'); if(fields[k].err) fields[k].err.textContent = ''; });
+    successBox.classList.add('hidden'); form.classList.remove('hidden');
+  });
+  $('#copyLeadBtn').addEventListener('click', async () => {
+    const l = state.lead; if(!l) return;
+    const text = `[FakeGuard 데모 신청]\n회사명: ${l.company}\n담당자: ${l.name}${l.title ? ' (' + l.title + ')' : ''}\n이메일: ${l.email}${l.size ? '\n관심 분야: ' + l.size : ''}${l.message ? '\n문의: ' + l.message : ''}`;
+    const ok = await copyText(text);
+    toast(ok ? '신청 내용이 복사되었습니다' : '복사에 실패했습니다');
+  });
+
+  /* ======================================================================
+     7. Hero decorative signal monitor (Canvas, real-time animation)
+     ====================================================================== */
+  (function heroMonitor(){
+    const canvas = $('#heroCanvas'); if(!canvas) return;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rnd = mulberry32(77123);
+    const bars = [];
+    for(let i=0;i<96;i++){
+      const center = Math.exp(-Math.pow((i-34)/20,2)) + 0.55*Math.exp(-Math.pow((i-68)/12,2));
+      bars.push({ base: 0.06 + center*(0.42 + rnd()*0.35), phase: rnd()*6.28, speed: 0.8 + rnd()*2.4, n: rnd()*6.28 });
+    }
+    let visible = true, raf = 0, t0 = performance.now();
+    if('IntersectionObserver' in window){
+      new IntersectionObserver((ents) => { visible = ents[0].isIntersecting; if(visible && !reduce) start(); }, { threshold: 0.05 }).observe(canvas);
+    }
+    function draw(now, staticMode){
+      const { ctx, w, h } = setupCanvas(canvas);
+      const t = staticMode ? 1.2 : (now - t0)/1000;
+      // grid
+      ctx.strokeStyle = 'rgba(120,165,230,.08)'; ctx.lineWidth = 1;
+      for(let i=1;i<4;i++){ const y = Math.round(h*i/4)+.5; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+      for(let i=1;i<8;i++){ const x = Math.round(w*i/8)+.5; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+      // bars
+      const bw = w / bars.length;
+      for(let i=0;i<bars.length;i++){
+        const b = bars[i];
+        const wob = 0.5 + 0.5*Math.sin(t*b.speed + b.phase) + 0.22*Math.sin(t*b.speed*2.3 + b.n);
+        const amp = clamp(b.base * (0.72 + 0.55*wob), 0.03, 0.96);
+        const bh = amp * (h - 22);
+        const x = i*bw;
+        const g = ctx.createLinearGradient(0, h - bh, 0, h);
+        const hot = i > 70;
+        g.addColorStop(0, hot ? 'rgba(255,110,135,.75)' : 'rgba(126,234,255,.85)');
+        g.addColorStop(1, hot ? 'rgba(255,77,109,.08)' : 'rgba(57,120,255,.06)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x + bw*0.18, h - bh - 8, Math.max(1, bw*0.62), bh);
+      }
+      // waveform line
+      ctx.beginPath();
+      for(let x=0; x<=w; x+=3){
+        const u = x / w;
+        const y = h/2 + (h/2 - 14) * 0.34 * (
+          Math.sin(u*22 + t*2.1) * (0.35 + 0.65*Math.abs(Math.sin(u*5.3 + t*0.7))) * Math.exp(-Math.pow((u-0.4)/0.34,2)) +
+          Math.sin(u*61 - t*3.2) * 0.12 * Math.exp(-Math.pow((u-0.74)/0.18,2))
+        );
+        if(x===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = 'rgba(200,245,255,.85)'; ctx.lineWidth = 1.4; ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(57,213,255,.8)'; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0;
+      // 6k divider marker
+      ctx.fillStyle = 'rgba(255,143,163,.85)'; ctx.font = '9px ui-monospace, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillText('6 kHz ↑', w - 4, 4);
+    }
+    function loop(now){ if(!visible) { raf = 0; return; } draw(now, false); raf = requestAnimationFrame(loop); }
+    function start(){ if(reduce || raf) return; raf = requestAnimationFrame(loop); }
+    if(reduce){ draw(0, true); } else { start(); }
+    window.addEventListener('resize', () => { if(reduce || !raf) draw(performance.now(), reduce); });
+  })();
+
+  /* init */
+  showState('empty');
+  setStatus('분석 대기 중');
+
+  /* Small read-only debug/QA surface (used by the automated QA script). */
+  window.__FG_DEBUG__ = {
+    version: '0.1',
+    weights: WEIGHTS,
+    state,
+    computeMetrics,
+    captureFramesOffline,
+    getSampleBuffer,
+    synthNaturalVoice,
+    synthAiVoice,
+    renderBufferFromFloat
+  };
+})();
+</script>
+</body>
+</html>

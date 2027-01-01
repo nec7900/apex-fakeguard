@@ -4,12 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#05070c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 3.5 34 8.6v10.1c0 8.3-5.6 14.2-14 17.8-8.4-3.6-14-9.5-14-17.8V8.6L20 3.5Z' fill='%23071020' stroke='%237eeaff' stroke-width='2.4'/%3E%3Cpath d='M11.5 20.5h3.2l2.1-6.2 3.2 12 2.4-8.3 1.7 4.2h4.4' fill='none' stroke='%237eeaff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>FakeGuard — AI 음성·이미지 위조 탐지</title>
-<meta name="description" content="FakeGuard는 AI가 만든 딥페이크 목소리와 합성·편집 이미지를 주파수·픽셀 포렌식 신호로 분석해 0~100% 위험도와 근거를 즉시 보여 주는 브라우저 기반 1차 판별 엔진입니다.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 3.5 34 8.6v10.1c0 8.3-5.6 14.2-14 17.8-8.4-3.6-14-9.5-14-17.8V8.6L20 3.5Z' fill='%23071020' stroke='%237eeaff' stroke-width='2.4'/%3E%3Cpath d='M11.5 20.5h3.2l2.1-6.2 3.2 12 2.4-8.3 1.7 4.2h4.4' fill='none' stroke='%237eeaff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>FakeGuard — AI 음성·이미지·동영상 위조 탐지</title>
+<meta name="description" id="metaDesc" content="FakeGuard는 AI가 만든 딥페이크 목소리, 합성·편집 이미지, 프레임을 편집한 동영상·릴스를 주파수·픽셀·프레임 포렌식 신호로 분석해 0~100% 위험도와 근거를 즉시 보여 주는 브라우저 기반 1차 판별 엔진입니다.">
+<link rel="canonical" href="https://apex-fakeguard.vercel.app/">
+<meta name="robots" content="index,follow">
+<!-- Open Graph / Twitter Card — no external asset is loaded by the page itself; og-image.png sits next to index.html for link previews after deployment. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FakeGuard · Apex Core Industries">
+<meta property="og:title" id="ogTitle" content="FakeGuard — AI 음성·이미지·동영상 위조 탐지">
+<meta property="og:description" id="ogDescription" content="딥페이크 목소리, 합성·편집 이미지, 프레임을 편집한 동영상까지 — 브라우저 안에서 실제 신호·픽셀·프레임 연산으로 0~100% 위험도와 근거를 즉시 확인하세요. 설치·서버 업로드 없음.">
+<meta property="og:url" content="https://apex-fakeguard.vercel.app/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://apex-fakeguard.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FakeGuard — AI voice, image &amp; video forgery detection">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" id="twTitle" content="FakeGuard — AI 음성·이미지·동영상 위조 탐지">
+<meta name="twitter:description" id="twDescription" content="딥페이크 목소리, 합성·편집 이미지, 프레임을 편집한 동영상까지 — 브라우저 안에서 실제 신호·픽셀·프레임 연산으로 0~100% 위험도와 근거를 즉시 확인하세요.">
+<meta name="twitter:image" content="https://apex-fakeguard.vercel.app/og-image.png">
+<meta name="twitter:url" content="https://apex-fakeguard.vercel.app/">
 <style>
 /* ==========================================================================
-   FakeGuard v0.2 — design tokens (Apex Core Industries enterprise security)
+   FakeGuard v0.3 — design tokens (Apex Core Industries enterprise security)
    ========================================================================== */
 :root{
   --bg:#05070c;
@@ -427,6 +446,7 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
 }
 .hitem .htype{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:6px;border:1px solid rgba(57,213,255,.3);color:var(--cyan-2);background:rgba(57,213,255,.07);white-space:nowrap}
 .hitem .htype.image{border-color:rgba(155,139,255,.4);color:#c5b8ff;background:rgba(155,139,255,.08)}
+.hitem .htype.video{border-color:rgba(47,227,161,.4);color:#7cf3c9;background:rgba(47,227,161,.08)}
 .hitem .hmain{min-width:0}
 .hitem .hname{font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hitem .hsum{font-size:11.5px;color:var(--dim);line-height:1.5;overflow-wrap:anywhere}
@@ -592,6 +612,108 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ==========================================================================
+   v0.3 — Video Shield, Compare Mode, Share Card
+   ========================================================================== */
+.btn-share{border-color:rgba(57,213,255,.45);color:#c9f4ff;background:rgba(57,213,255,.08)}
+.btn-share:hover{border-color:rgba(110,225,255,.75);background:rgba(57,213,255,.15)}
+.vid-strip-sub{font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.vid-strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.vthumb{
+  position:relative;flex:0 0 auto;width:148px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(4,8,16,.85);padding:0;cursor:pointer;overflow:hidden;scroll-snap-align:start;
+  text-align:left;color:inherit;transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.vthumb:hover{border-color:rgba(110,225,255,.55);transform:translateY(-1px)}
+.vthumb.selected{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(57,213,255,.24)}
+.vthumb canvas{display:block;width:100%;height:83px;background:#04080f}
+.vthumb .vt-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.vthumb .vt-risk{font-weight:800;font-size:11px}
+.vthumb .vt-risk.safe{color:#4cf0b8}
+.vthumb .vt-risk.warn{color:#ffc769}
+.vthumb .vt-risk.danger{color:#ff7b93}
+.vthumb .vt-top{position:absolute;top:6px;left:6px;font-family:var(--mono);font-size:9px;font-weight:800;letter-spacing:.08em;padding:2px 6px;border-radius:6px;background:rgba(255,77,109,.88);color:#fff}
+.vthumb .vt-rank{position:absolute;top:6px;right:6px;font-family:var(--mono);font-size:9px;font-weight:700;padding:2px 5px;border-radius:6px;background:rgba(4,10,20,.72);color:#bfeeff;border:1px solid rgba(120,180,255,.25)}
+.vid-selected-info{font-family:var(--mono);font-size:10.5px;color:var(--cyan-2)}
+.chart-card canvas#vidTimelineCanvas{height:220px}
+.chart-card canvas#vidFrameCanvas,
+.chart-card canvas#vidElaCanvas{height:196px}
+.vid-strip-empty{font-size:12px;color:var(--dim);padding:10px 2px}
+
+.cmp-body{display:flex;flex-direction:column;gap:16px;padding:24px}
+.cmp-presets{display:flex;flex-direction:column;gap:10px}
+.cmp-preset-row{display:flex;gap:9px;flex-wrap:wrap}
+.cmp-preset-row .btn{height:38px;padding:0 14px;font-size:12.5px;border-radius:10px}
+.cmp-slots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cmp-slot{
+  border:1px solid var(--line);border-radius:16px;background:rgba(6,11,20,.72);
+  padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:10px;
+}
+.cmp-slot.slot-a{border-color:rgba(57,213,255,.32)}
+.cmp-slot.slot-b{border-color:rgba(255,143,163,.32)}
+.cmp-slot-head{display:flex;align-items:center;gap:10px}
+.cmp-slot-tag{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.1em;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.cmp-slot-tag.a{color:#031018;background:linear-gradient(135deg,#63e7ff,#5f8cff)}
+.cmp-slot-tag.b{color:#2a0710;background:linear-gradient(135deg,#ffb199,#ff6b81)}
+.cmp-slot-clear{margin-left:auto;height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--muted);font-size:11.5px;font-weight:600;cursor:pointer}
+.cmp-slot-clear:hover{color:#fff;border-color:rgba(110,225,255,.5)}
+.cmp-slot-clear:disabled{opacity:.45;cursor:not-allowed}
+.cmp-slot-empty{font-size:12.5px;color:var(--dim);line-height:1.6}
+.cmp-slot-item{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.cmp-slot-score{font-size:34px;font-weight:800;letter-spacing:-0.04em;line-height:1;font-variant-numeric:tabular-nums}
+.cmp-slot-score.safe{color:#4cf0b8}
+.cmp-slot-score.warn{color:#ffc769}
+.cmp-slot-score.danger{color:#ff7b93}
+.cmp-slot-info{min-width:0;flex:1}
+.cmp-slot-name{font-size:13px;font-weight:700;overflow-wrap:anywhere;line-height:1.4}
+.cmp-slot-sub{font-size:11px;color:var(--dim);font-family:var(--mono);line-height:1.5}
+.cmp-slot-mini{display:flex;flex-direction:column;gap:5px}
+.cmp-mini-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);min-width:0}
+.cmp-mini-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-mini-val{font-family:var(--mono);font-size:10.5px;color:var(--dim);flex:none}
+.cmp-mini-bar{width:78px;height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;flex:none}
+.cmp-mini-bar i{display:block;height:100%;border-radius:999px}
+.cmp-results{display:flex;flex-direction:column;gap:14px}
+.cmp-delta-row{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;border:1px solid var(--line);border-radius:16px;background:rgba(8,14,26,.62);padding:16px 18px}
+.cmp-score-cell{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cmp-score-cell.b{align-items:flex-end;text-align:right}
+.cmp-score-cell .sc-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;font-weight:800}
+.cmp-score-cell.a .sc-tag{color:var(--cyan-2)}
+.cmp-score-cell.b .sc-tag{color:#ff9db0}
+.cmp-score-cell .sc-num{font-size:40px;font-weight:800;letter-spacing:-0.04em;line-height:1;font-variant-numeric:tabular-nums}
+.cmp-score-cell.safe .sc-num{color:#4cf0b8}
+.cmp-score-cell.warn .sc-num{color:#ffc769}
+.cmp-score-cell.danger .sc-num{color:#ff7b93}
+.cmp-score-cell .sc-meta{font-size:12px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.cmp-delta{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.cmp-delta .dl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
+.cmp-delta .dv{font-size:30px;font-weight:800;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.cmp-delta .dv.up{color:#ff7b93}
+.cmp-delta .dv.down{color:#4cf0b8}
+.cmp-delta .dv.same{color:#9fb2cb}
+.cmp-delta .dd{font-size:11.5px;color:var(--muted);line-height:1.5;max-width:230px}
+.cmp-notice{border:1px solid rgba(255,181,71,.36);background:rgba(255,181,71,.07);color:#ffd79a;border-radius:11px;padding:10px 13px;font-size:12.5px;line-height:1.55}
+.chart-card canvas#cmpChartCanvas{height:252px}
+.cmp-legend{display:inline-flex;align-items:center;gap:10px}
+.cmp-legend i{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.cmp-legend i::before{content:"";width:8px;height:8px;border-radius:2px;display:inline-block}
+.cmp-legend .lg-a::before{background:#39d5ff}
+.cmp-legend .lg-b::before{background:#ff7b93}
+
+@media (max-width: 640px){
+  .cmp-body{padding:14px}
+  .cmp-slots{grid-template-columns:1fr}
+  .cmp-delta-row{grid-template-columns:1fr;gap:10px;text-align:left}
+  .cmp-score-cell.b{align-items:flex-start;text-align:left}
+  .cmp-delta{align-items:flex-start;text-align:left}
+  .cmp-delta .dd{max-width:none}
+  .cmp-preset-row .btn{flex:1 1 auto}
+  .chart-card canvas#vidTimelineCanvas{height:190px}
+  .chart-card canvas#cmpChartCanvas{height:230px}
+  .vthumb{width:132px}
+  .vthumb canvas{height:74px}
+}
+
+/* ==========================================================================
    Responsive
    ========================================================================== */
 @media (max-width: 1080px){
@@ -681,12 +803,19 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
   .container{width:100% !important;max-width:none !important;margin:0 !important}
   .glass,.analyzer-app{border:0 !important;box-shadow:none !important;background:#ffffff !important;border-radius:0 !important;overflow:visible !important}
   .app-body{display:block !important;padding:0 !important}
-  body[data-mode="audio"] #imageAppPanel{display:none !important}
-  body[data-mode="image"] #audioAppPanel{display:none !important}
   body[data-mode="audio"] #audioAppPanel,
-  body[data-mode="image"] #imageAppPanel{display:block !important}
+  body[data-mode="image"] #imageAppPanel,
+  body[data-mode="video"] #videoAppPanel{display:block !important}
+  body[data-mode="audio"] #imageAppPanel,
+  body[data-mode="audio"] #videoAppPanel,
+  body[data-mode="image"] #audioAppPanel,
+  body[data-mode="image"] #videoAppPanel,
+  body[data-mode="video"] #audioAppPanel,
+  body[data-mode="video"] #imageAppPanel,
+  #compareAppPanel{display:none !important}
   .result-col{min-height:0 !important}
-  #resultEmpty,#resultProcessing,#imgResultEmpty,#imgResultProcessing{display:none !important}
+  #resultEmpty,#resultProcessing,#imgResultEmpty,#imgResultProcessing,#vidResultEmpty,#vidResultProcessing{display:none !important}
+  .vid-strip{display:none !important}
   .result-panel{display:flex !important;gap:10px !important}
   .analysis-meta{color:#374151 !important}
   .analysis-meta b{color:#111827 !important}
@@ -763,11 +892,11 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
 <section class="hero">
   <div class="container hero-grid">
     <div class="hero-copy">
-      <div class="hero-pill"><span class="live-dot"></span><span data-i18n="hero.pill">AI 음성·이미지 위조 탐지 · 1차 시제품 v0.2</span></div>
-      <h1 data-i18n-html="hero.h1">귀를 속이는 목소리도,<br><span class="grad">눈을 속이는 이미지도 읽어냅니다.</span></h1>
+      <div class="hero-pill"><span class="live-dot"></span><span data-i18n="hero.pill">AI 음성·이미지·동영상 위조 탐지 · 1차 시제품 v0.3</span></div>
+      <h1 data-i18n-html="hero.h1">귀를 속이는 목소리도,<br><span class="grad">눈과 프레임을 속이는 것도 읽어냅니다.</span></h1>
       <p class="hero-lead" data-i18n-html="hero.lead">
-        FakeGuard는 AI가 만든 딥페이크 목소리와 합성·편집 이미지를
-        <strong>6가지 음향 지표</strong>와 <strong>4가지 픽셀 포렌식 지표</strong>로 분석해
+        FakeGuard는 AI가 만든 딥페이크 목소리, 합성·편집 이미지, 프레임을 편집한 동영상·릴스를
+        <strong>6가지 음향 지표</strong>, <strong>4가지 픽셀 포렌식 지표</strong>, <strong>프레임 타임라인 분석</strong>으로 읽어
         <strong>0~100% 위험도와 근거</strong>를 즉시 보여 줍니다. 설치도, 서버 업로드도 필요 없습니다.
       </p>
       <div class="hero-actions">
@@ -801,10 +930,10 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
 <!-- ============================== FEATURE STRIP ============================== -->
 <section class="container" aria-label="핵심 특징" data-i18n-aria="feat.aria">
   <div class="feature-strip">
-    <div class="feat"><span class="f-num">01 / REAL DSP</span><h3 data-i18n="feat1.h">실제 신호처리 연산</h3><p data-i18n="feat1.p">Web Audio API FFT와 캔버스 픽셀 연산으로 직접 계산합니다. 랜덤 점수가 아닙니다.</p></div>
-    <div class="feat"><span class="f-num">02 / 10 SIGNALS</span><h3 data-i18n="feat2.h">음향 6 + 이미지 4 지표</h3><p data-i18n="feat2.p">고주파·배경 소음·음량·피치·스펙트럼 평탄도·영교차율 변동 + ELA·라플라시안·메타데이터·RGB 엔트로피.</p></div>
+    <div class="feat"><span class="f-num">01 / REAL DSP</span><h3 data-i18n="feat1.h">실제 신호처리 연산</h3><p data-i18n="feat1.p">Web Audio API FFT, 캔버스 픽셀 연산, 동영상 키프레임 분석으로 직접 계산합니다. 랜덤 점수가 아닙니다.</p></div>
+    <div class="feat"><span class="f-num">02 / 15 SIGNALS</span><h3 data-i18n="feat2.h">음향 6 + 이미지 4 + 영상 5 지표</h3><p data-i18n="feat2.p">고주파·배경 소음·음량·피치·스펙트럼 평탄도·영교차율 + ELA·라플라시안·메타데이터·RGB 엔트로피 + 프레임 ELA·노이즈·엔트로피·변화량·불일치.</p></div>
     <div class="feat"><span class="f-num">03 / ON-DEVICE</span><h3 data-i18n="feat3.h">기기 안에서만</h3><p data-i18n="feat3.p">올린 파일은 서버로 전송되지 않고 브라우저 안에서만 분석됩니다.</p></div>
-    <div class="feat"><span class="f-num">04 / EXPORT</span><h3 data-i18n="feat4.h">복사·JSON·PDF 리포트</h3><p data-i18n="feat4.p">결과를 텍스트 복사, JSON 다운로드, 인쇄/PDF로 남기고 로컬 이력으로 관리합니다.</p></div>
+    <div class="feat"><span class="f-num">04 / EXPORT</span><h3 data-i18n="feat4.h">복사·JSON·PDF·공유 카드</h3><p data-i18n="feat4.p">결과를 텍스트 복사, JSON 다운로드, 인쇄/PDF, 1080×1080 공유 카드 PNG로 남기고 로컬 이력으로 관리합니다.</p></div>
   </div>
 </section>
 
@@ -814,22 +943,28 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
     <div class="section-head">
       <span class="eyebrow" data-i18n="an.eyebrow">LIVE ANALYZER</span>
       <h2 data-i18n="an.h2">멀티모달 위조 탐지 분석기</h2>
-      <p data-i18n="an.p">오디오 파일·내장 샘플·마이크, 또는 이미지 파일·내장 샘플을 넣으면 브라우저 안에서 실제 신호·픽셀 연산으로 위험도와 근거를 보여 드립니다.</p>
+      <p data-i18n="an.p">오디오 파일·내장 샘플·마이크, 이미지 파일·내장 샘플, 동영상·릴스 파일·내장 데모를 넣으면 브라우저 안에서 실제 신호·픽셀·프레임 연산으로 위험도와 근거를 보여 드립니다. 두 결과를 A/B 슬롯에 담아 나란히 비교할 수도 있습니다.</p>
     </div>
 
     <div class="mode-tabs" role="tablist" aria-label="분석 모드" data-i18n-aria="tabs.aria">
       <button type="button" class="mode-tab" id="tabAudio" role="tab" aria-selected="true" aria-controls="audioAppPanel" data-mode="audio">
-        <span data-i18n="tab.audio">🔊 음성 탐지 (Audio Shield)</span><span class="mt-ver">v0.2</span>
+        <span data-i18n="tab.audio">🔊 음성 탐지 (Audio Shield)</span><span class="mt-ver">v0.3</span>
       </button>
       <button type="button" class="mode-tab" id="tabImage" role="tab" aria-selected="false" aria-controls="imageAppPanel" data-mode="image">
-        <span data-i18n="tab.image">🖼️ 이미지·캡처 탐지 (Image Shield)</span><span class="mt-ver">v0.2</span>
+        <span data-i18n="tab.image">🖼️ 이미지·캡처 탐지 (Image Shield)</span><span class="mt-ver">v0.3</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabVideo" role="tab" aria-selected="false" aria-controls="videoAppPanel" data-mode="video">
+        <span data-i18n="tab.video">🎬 동영상·릴스 탐지 (Video Shield)</span><span class="mt-ver">NEW v0.3</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabCompare" role="tab" aria-selected="false" aria-controls="compareAppPanel" data-mode="compare">
+        <span data-i18n="tab.compare">⚖️ A/B 비교 (Compare)</span><span class="mt-ver" id="cmpCount">0/2</span>
       </button>
     </div>
 
     <!-- ================= AUDIO SHIELD PANEL ================= -->
     <div class="glass analyzer-app app-panel" id="audioAppPanel" role="tabpanel" aria-labelledby="tabAudio">
       <div class="app-topbar">
-        <div class="app-title"><span class="dot"></span> FAKEGUARD AUDIO ENGINE <span class="ver">v0.2</span></div>
+        <div class="app-title"><span class="dot"></span> FAKEGUARD AUDIO ENGINE <span class="ver">v0.3</span></div>
         <div class="app-status" id="engineStatus" aria-live="polite">분석 대기 중</div>
       </div>
 
@@ -904,7 +1039,7 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
           </div>
 
           <div class="result-panel hidden" id="resultPanel">
-            <div class="print-head"><strong>FakeGuard v0.2 — Audio Shield Report</strong><span id="audioPrintMeta"></span></div>
+            <div class="print-head"><strong>FakeGuard v0.3 — Audio Shield Report</strong><span id="audioPrintMeta"></span></div>
             <div class="analysis-meta" id="analysisMeta"></div>
 
             <div class="verdict-row">
@@ -978,6 +1113,12 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
                 <span data-i18n="act.print">인쇄 / PDF 저장</span>
               </button>
+              <button type="button" class="btn btn-ghost btn-sm btn-share" id="shareCardBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="m21 15-5-5-7 7"/></svg>
+                <span data-i18n="act.share">공유 카드 저장 (PNG)</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm cmp-add" id="audioCmpA" data-cmp-slot="A" data-cmp-type="audio"><span data-i18n="act.cmpA">A에 담기</span></button>
+              <button type="button" class="btn btn-ghost btn-sm cmp-add" id="audioCmpB" data-cmp-slot="B" data-cmp-type="audio"><span data-i18n="act.cmpB">B에 담기</span></button>
             </div>
           </div>
         </div>
@@ -987,7 +1128,7 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
     <!-- ================= IMAGE SHIELD PANEL ================= -->
     <div class="glass analyzer-app app-panel hidden" id="imageAppPanel" role="tabpanel" aria-labelledby="tabImage">
       <div class="app-topbar">
-        <div class="app-title"><span class="dot"></span> FAKEGUARD IMAGE ENGINE <span class="ver">v0.2</span></div>
+        <div class="app-title"><span class="dot"></span> FAKEGUARD IMAGE ENGINE <span class="ver">v0.3</span></div>
         <div class="app-status" id="imgEngineStatus" aria-live="polite">분석 대기 중</div>
       </div>
 
@@ -1055,7 +1196,7 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
           </div>
 
           <div class="result-panel hidden" id="imgResultPanel">
-            <div class="print-head"><strong>FakeGuard v0.2 — Image Shield Report</strong><span id="imgPrintMeta"></span></div>
+            <div class="print-head"><strong>FakeGuard v0.3 — Image Shield Report</strong><span id="imgPrintMeta"></span></div>
             <div class="analysis-meta" id="imgAnalysisMeta"></div>
 
             <div class="verdict-row">
@@ -1129,8 +1270,242 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
                 <span data-i18n="act.print">인쇄 / PDF 저장</span>
               </button>
+              <button type="button" class="btn btn-ghost btn-sm btn-share" id="imgShareCardBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="m21 15-5-5-7 7"/></svg>
+                <span data-i18n="act.share">공유 카드 저장 (PNG)</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm cmp-add" id="imgCmpA" data-cmp-slot="A" data-cmp-type="image"><span data-i18n="act.cmpA">A에 담기</span></button>
+              <button type="button" class="btn btn-ghost btn-sm cmp-add" id="imgCmpB" data-cmp-slot="B" data-cmp-type="image"><span data-i18n="act.cmpB">B에 담기</span></button>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= VIDEO SHIELD PANEL (v0.3) ================= -->
+    <div class="glass analyzer-app app-panel hidden" id="videoAppPanel" role="tabpanel" aria-labelledby="tabVideo">
+      <div class="app-topbar">
+        <div class="app-title"><span class="dot"></span> FAKEGUARD VIDEO ENGINE <span class="ver">v0.3</span></div>
+        <div class="app-status" id="vidEngineStatus" aria-live="polite">분석 대기 중</div>
+      </div>
+
+      <div class="app-body">
+        <div class="input-col">
+          <div class="dropzone" id="vidDropzone" role="button" tabindex="0" aria-label="동영상 파일 업로드 — 클릭하거나 파일을 끌어다 놓으세요" data-i18n-aria="video.dz.aria">
+            <div class="dz-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>
+            </div>
+            <strong data-i18n="video.dz.title">동영상 파일을 여기로 끌어다 놓기</strong>
+            <small data-i18n="video.dz.sub">또는 클릭해서 선택 · .mp4 .webm .mov · 최대 80MB</small>
+            <input type="file" id="vidFileInput" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden>
+          </div>
+
+          <div class="samples-label" data-i18n="video.samples">내장 데모 프레임 시퀀스로 바로 체험</div>
+          <div class="sample-grid">
+            <button type="button" class="sample-btn natural" id="vidSampleNatural" data-vsample="natural">
+              <span class="s-tag">DEMO A</span>
+              <span class="s-title" data-i18n="video.sA.title">자연스러운 연속 변화</span>
+              <span class="s-sub" data-i18n="video.sA.sub">캔버스 실시간 생성 · 부드러운 장면 이동</span>
+            </button>
+            <button type="button" class="sample-btn ai" id="vidSampleAi" data-vsample="ai">
+              <span class="s-tag">DEMO B</span>
+              <span class="s-title" data-i18n="video.sB.title">인위적 점프·평탄·혼합</span>
+              <span class="s-sub" data-i18n="video.sB.sub">캔버스 실시간 생성 · 컷 점프·정지 프레임 혼합</span>
+            </button>
+          </div>
+
+          <div class="file-meta hidden" id="vidFileMeta">
+            <span class="fm-name" id="vidFmName"></span>
+            <span class="fm-info" id="vidFmInfo"></span>
+          </div>
+
+          <div class="error-box hidden" id="vidErrorBox" role="alert"></div>
+
+          <div class="input-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <span data-i18n="video.note">모든 분석은 이 기기 안에서만 실행됩니다. 동영상 파일은 서버로 전송되지 않습니다.</span>
+          </div>
+        </div>
+
+        <div class="result-col">
+          <div class="result-empty" id="vidResultEmpty">
+            <svg class="re-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="16" width="50" height="32" rx="6" opacity=".5"/>
+              <path d="m27 25 13 7-13 7V25Z" opacity=".85"/>
+              <path d="M7 22h50M7 42h50" opacity=".25"/>
+              <circle cx="14" cy="19" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="19" r="1.4" fill="currentColor" stroke="none" stroke-opacity=".6"/>
+            </svg>
+            <strong data-i18n="video.empty.title">아직 분석한 동영상이 없습니다</strong>
+            <span data-i18n="video.empty.sub">왼쪽에서 동영상 파일을 올리거나, 내장 데모 A/B를 눌러 보세요. 프레임별 ELA·노이즈·엔트로피·변화량을 계산해 타임라인과 의심 프레임을 보여 드립니다.</span>
+            <div class="re-steps"><i>01 KEYFRAMES</i><i>02 ELA HEATMAP</i><i>03 NOISE &amp; ENTROPY</i><i>04 FRAME DELTA</i><i>05 VERDICT</i></div>
+          </div>
+
+          <div class="result-processing hidden" id="vidResultProcessing">
+            <div class="scan-title" id="vidScanTitle">키프레임을 추출하고 프레임 포렌식을 계산하는 중…</div>
+            <div class="scan-sub" id="vidScanSub">영상 길이에 걸쳐 균등한 키프레임을 뽑아 분석합니다.</div>
+            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="vidProgressWrap"><div class="progress-bar" id="vidProgressBar"></div></div>
+            <div class="process-steps" id="vidProcessSteps">
+              <div data-step="1" data-i18n="video.step1">01 키프레임 추출</div>
+              <div data-step="2" data-i18n="video.step2">02 프레임 ELA 재압축</div>
+              <div data-step="3" data-i18n="video.step3">03 노이즈·엔트로피</div>
+              <div data-step="4" data-i18n="video.step4">04 변화량 분석</div>
+              <div data-step="5" data-i18n="video.step5">05 리포트 생성</div>
+            </div>
+          </div>
+
+          <div class="result-panel hidden" id="vidResultPanel">
+            <div class="print-head"><strong>FakeGuard v0.3 — Video Shield Report</strong><span id="vidPrintMeta"></span></div>
+            <div class="analysis-meta" id="vidAnalysisMeta"></div>
+
+            <div class="verdict-row">
+              <div class="gauge-wrap">
+                <svg class="gauge" viewBox="0 0 200 200" aria-hidden="true">
+                  <defs>
+                    <filter id="vidGaugeGlow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="4" result="b"/>
+                      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                  </defs>
+                  <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(130,170,230,.13)" stroke-width="11" stroke-linecap="round" stroke-dasharray="395.84 527.79" transform="rotate(135 100 100)"/>
+                  <circle id="vidGaugeArc" cx="100" cy="100" r="84" fill="none" stroke="#2fe3a1" stroke-width="11" stroke-linecap="round" stroke-dasharray="395.84 527.79" stroke-dashoffset="395.84" transform="rotate(135 100 100)" filter="url(#vidGaugeGlow)"/>
+                  <g stroke="rgba(150,190,240,.28)" stroke-width="1.4" stroke-linecap="round">
+                    <line x1="100" y1="7" x2="100" y2="13"/>
+                    <line x1="193" y1="100" x2="187" y2="100"/>
+                    <line x1="100" y1="193" x2="100" y2="187"/>
+                    <line x1="7" y1="100" x2="13" y2="100"/>
+                  </g>
+                </svg>
+                <div class="gauge-text">
+                  <div class="gauge-num" id="vidGaugeNum">0<small>%</small></div>
+                  <div class="gauge-label" data-i18n="gauge.vidrisk">영상 합성·편집 위험도</div>
+                </div>
+              </div>
+              <div class="verdict-info">
+                <div class="grade-badge safe" id="vidGradeBadge">안전</div>
+                <h3 class="verdict-title" id="vidVerdictTitle">—</h3>
+                <p class="verdict-desc" id="vidVerdictDesc">—</p>
+                <div class="risk-scale" aria-hidden="true">
+                  <div class="track"><div class="seg s1"></div><div class="seg s2"></div><div class="seg s3"></div></div>
+                  <div class="marker" id="vidRiskMarker"></div>
+                  <div class="ticks"><span data-i18n="ticks.0">0 안전</span><span data-i18n="ticks.35">35 주의</span><span data-i18n="ticks.65">65 위험</span><span>100</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="charts">
+              <div class="chart-card wide">
+                <div class="chart-head"><span data-i18n="video.chart.timeline">프레임별 위험도 타임라인 · Timeline</span><span class="chart-sub" id="vidTimelineInfo"></span></div>
+                <canvas id="vidTimelineCanvas" aria-label="동영상 키프레임 위험도 타임라인"></canvas>
+              </div>
+              <div class="chart-card wide">
+                <div class="chart-head"><span data-i18n="video.chart.strip">가장 의심스러운 프레임 썸네일 스트립</span><span class="chart-sub" data-i18n="video.chart.strip.sub">위험도 높은 순 · 클릭하면 아래 ELA 히트맵 확인</span></div>
+                <div class="vid-strip" id="vidStrip" role="list"></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-head"><span data-i18n="video.chart.frame">선택한 프레임 · Frame</span><span class="chart-sub vid-selected-info" id="vidSelectedInfo"></span></div>
+                <canvas id="vidFrameCanvas" aria-label="선택한 동영상 프레임 미리보기"></canvas>
+              </div>
+              <div class="chart-card">
+                <div class="chart-head"><span data-i18n="video.chart.ela">ELA 열화 히트맵 · Error Level Analysis</span><span class="chart-sub" data-i18n="video.chart.ela.sub">재압축 편차 ×12 증폭</span></div>
+                <canvas id="vidElaCanvas" aria-label="선택한 프레임 ELA 히트맵"></canvas>
+              </div>
+            </div>
+
+            <div class="metrics" id="vidMetricsList"></div>
+
+            <div class="limitation" id="vidLimit" data-i18n="video.limit">동영상 1차 판별은 브라우저 내 실제 신호·픽셀·프레임 연산(키프레임 ELA·라플라시안·RGB 엔트로피·프레임 간 변화량) 기반이며, 법적 증거가 아닙니다. 클라우드 AI 딥러닝 모델 연동은 추후 예정입니다. 결과는 참고용으로만 사용하세요.</div>
+
+            <div class="result-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="vidResetBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                <span data-i18n="act.reset">다시 분석</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="vidCopyBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+                <span data-i18n="act.copy">리포트 복사</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="vidJsonDlBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+                <span data-i18n="act.json">JSON 다운로드</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="vidPrintBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+                <span data-i18n="act.print">인쇄 / PDF 저장</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm btn-share" id="vidShareCardBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="m21 15-5-5-7 7"/></svg>
+                <span data-i18n="act.share">공유 카드 저장 (PNG)</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm cmp-add" id="vidCmpA" data-cmp-slot="A" data-cmp-type="video"><span data-i18n="act.cmpA">A에 담기</span></button>
+              <button type="button" class="btn btn-ghost btn-sm cmp-add" id="vidCmpB" data-cmp-slot="B" data-cmp-type="video"><span data-i18n="act.cmpB">B에 담기</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= COMPARE MODE PANEL (v0.3) ================= -->
+    <div class="glass analyzer-app app-panel hidden" id="compareAppPanel" role="tabpanel" aria-labelledby="tabCompare">
+      <div class="app-topbar">
+        <div class="app-title"><span class="dot"></span> FAKEGUARD COMPARE ENGINE <span class="ver">v0.3</span></div>
+        <div class="app-status" id="cmpStatus" aria-live="polite">A·B 두 결과를 기다리는 중</div>
+      </div>
+      <div class="cmp-body">
+        <div class="cmp-presets">
+          <div class="samples-label" data-i18n="cmp.presets">빠른 채우기 — 내장 샘플 A/B 비교</div>
+          <div class="cmp-preset-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="cmpFillAudio" data-preset="audio"><span data-i18n="cmp.preset.audio">🔊 음성 샘플 A vs B</span></button>
+            <button type="button" class="btn btn-ghost btn-sm" id="cmpFillImage" data-preset="image"><span data-i18n="cmp.preset.image">🖼️ 이미지 샘플 A vs B</span></button>
+            <button type="button" class="btn btn-ghost btn-sm" id="cmpFillVideo" data-preset="video"><span data-i18n="cmp.preset.video">🎬 동영상 데모 A vs B</span></button>
+          </div>
+        </div>
+
+        <div class="cmp-slots">
+          <div class="cmp-slot slot-a" id="cmpSlotA">
+            <div class="cmp-slot-head">
+              <span class="cmp-slot-tag a" data-i18n="cmp.slotA">슬롯 A</span>
+              <button type="button" class="cmp-slot-clear" id="cmpClearA" data-i18n="cmp.clear">비우기</button>
+            </div>
+            <div id="cmpSlotABody"><p class="cmp-slot-empty" data-i18n="cmp.empty"></p></div>
+          </div>
+          <div class="cmp-slot slot-b" id="cmpSlotB">
+            <div class="cmp-slot-head">
+              <span class="cmp-slot-tag b" data-i18n="cmp.slotB">슬롯 B</span>
+              <button type="button" class="cmp-slot-clear" id="cmpClearB" data-i18n="cmp.clear">비우기</button>
+            </div>
+            <div id="cmpSlotBBody"><p class="cmp-slot-empty" data-i18n="cmp.empty"></p></div>
+          </div>
+        </div>
+
+        <div class="cmp-results hidden" id="cmpResult">
+          <div class="cmp-delta-row">
+            <div class="cmp-score-cell a" id="cmpCellA">
+              <span class="sc-tag">SLOT A</span>
+              <span class="sc-num" id="cmpScoreA">0%</span>
+              <span class="sc-meta" id="cmpMetaA">—</span>
+            </div>
+            <div class="cmp-delta">
+              <span class="dl" data-i18n="cmp.deltaLabel">Δ 위험도 차이</span>
+              <strong class="dv same" id="cmpDelta">+0%p</strong>
+              <p class="dd" id="cmpDeltaDesc">—</p>
+            </div>
+            <div class="cmp-score-cell b" id="cmpCellB">
+              <span class="sc-tag">SLOT B</span>
+              <span class="sc-num" id="cmpScoreB">0%</span>
+              <span class="sc-meta" id="cmpMetaB">—</span>
+            </div>
+          </div>
+          <div class="chart-card wide" id="cmpChartCard">
+            <div class="chart-head"><span data-i18n="cmp.chart">지표별 A vs B 위험 계수</span><span class="cmp-legend"><i class="lg-a">A</i><i class="lg-b">B</i></span></div>
+            <canvas id="cmpChartCanvas" aria-label="A/B 비교 막대 차트"></canvas>
+          </div>
+          <p class="cmp-notice hidden" id="cmpNotice"></p>
+        </div>
+
+        <div class="result-actions" id="cmpActions">
+          <button type="button" class="btn btn-ghost btn-sm" id="cmpSwapBtn"><span data-i18n="cmp.swap">A ↔ B 바꾸기</span></button>
+          <button type="button" class="btn btn-ghost btn-sm" id="cmpResetBtn"><span data-i18n="cmp.reset">초기화</span></button>
+          <button type="button" class="btn btn-ghost btn-sm" id="cmpCopyBtn"><span data-i18n="cmp.copy">비교 결과 복사</span></button>
         </div>
       </div>
     </div>
@@ -1144,11 +1519,12 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
           <button type="button" class="hfilter active" data-hfilter="all"><span data-i18n="hist.all">전체</span><span class="hf-count" id="hfAll">0</span></button>
           <button type="button" class="hfilter" data-hfilter="audio"><span data-i18n="hist.audio">음성</span><span class="hf-count" id="hfAudio">0</span></button>
           <button type="button" class="hfilter" data-hfilter="image"><span data-i18n="hist.image">이미지</span><span class="hf-count" id="hfImage">0</span></button>
+          <button type="button" class="hfilter" data-hfilter="video"><span data-i18n="hist.video">동영상</span><span class="hf-count" id="hfVideo">0</span></button>
         </div>
         <button type="button" class="history-clear" id="histClearBtn" data-i18n="hist.clear">전체 비우기</button>
       </div>
       <div class="history-list" id="historyList"></div>
-      <p class="history-note" data-i18n="hist.note">최근 분석 30건을 이 브라우저에만 저장합니다. 원본 오디오·이미지 데이터(바이트)는 저장하지 않으며 유형·파일명·시각·위험도·등급·주요 지표 요약만 남깁니다.</p>
+      <p class="history-note" data-i18n="hist.note">최근 분석 30건을 이 브라우저에만 저장합니다. 원본 오디오·이미지·동영상 데이터(바이트)는 저장하지 않으며 유형·파일명·시각·위험도·등급·주요 지표 요약만 남깁니다.</p>
     </div>
   </div>
 </section>
@@ -1159,28 +1535,28 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
     <div class="section-head">
       <span class="eyebrow" data-i18n="how.eyebrow">HOW IT WORKS</span>
       <h2 data-i18n="how.h2">작동 원리 3단계</h2>
-      <p data-i18n="how.p">복잡한 포렌식 장비 없이, 브라우저에 이미 들어 있는 Web Audio API와 Canvas가 소리와 픽셀을 직접 뜯어봅니다.</p>
+      <p data-i18n="how.p">복잡한 포렌식 장비 없이, 브라우저에 이미 들어 있는 Web Audio API와 Canvas가 소리·픽셀·동영상 키프레임을 직접 뜯어봅니다.</p>
     </div>
     <div class="steps">
       <div class="step">
         <span class="step-num">STEP 01</span>
         <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
         <h3 data-i18n="how.s1.h">입력 가져오기</h3>
-        <p data-i18n="how.s1.p">음성 파일·내장 샘플·마이크, 또는 이미지 파일·내장 샘플을 고릅니다. 파일은 기기 밖으로 나가지 않습니다.</p>
-        <div class="step-tags"><span>MP3 · WAV · M4A</span><span>JPG · PNG · WEBP</span><span>4 SAMPLES</span><span>MIC</span></div>
+        <p data-i18n="how.s1.p">음성 파일·내장 샘플·마이크, 이미지 파일·내장 샘플, 또는 동영상·릴스 파일·내장 데모를 고릅니다. 파일은 기기 밖으로 나가지 않습니다.</p>
+        <div class="step-tags"><span>MP3 · WAV · M4A</span><span>JPG · PNG · WEBP</span><span>MP4 · WEBM · MOV</span><span>4 SAMPLES</span><span>MIC</span></div>
       </div>
       <div class="step">
         <span class="step-num">STEP 02</span>
         <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2.5-7 4 14 3-10 1.8 3H21"/></svg></div>
         <h3 data-i18n="how.s2.h">신호·픽셀 연산</h3>
-        <p data-i18n="how.s2.p">음성은 약 0.05초마다 FFT로 6대 음향 지표를, 이미지는 ELA 재압축·라플라시안·메타데이터·RGB 분포 4대 지표를 실제로 계산합니다.</p>
-        <div class="step-tags"><span>FFT 2048</span><span>ELA q0.85</span><span>LAPLACIAN 3×3</span><span>SHANNON ENTROPY</span></div>
+        <p data-i18n="how.s2.p">음성은 약 0.05초마다 FFT로 6대 음향 지표를, 이미지는 ELA·라플라시안·메타데이터·RGB 4대 지표를, 동영상은 8~12개 키프레임마다 ELA·노이즈·엔트로피와 프레임 간 변화량까지 실제로 계산합니다.</p>
+        <div class="step-tags"><span>FFT 2048</span><span>ELA q0.85</span><span>LAPLACIAN 3×3</span><span>8–12 KEYFRAMES</span><span>FRAME DELTA</span></div>
       </div>
       <div class="step">
         <span class="step-num">STEP 03</span>
         <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-3Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg></div>
         <h3 data-i18n="how.s3.h">위험 등급과 리포트</h3>
-        <p data-i18n="how.s3.p">0~100% 위험도, 안전·주의·위험 등급, 근거 4~6줄, 차트·히트맵을 보여 줍니다. 리포트 복사·JSON 다운로드·인쇄(PDF)·로컬 이력 저장을 지원합니다.</p>
+        <p data-i18n="how.s3.p">0~100% 위험도, 안전·주의·위험 등급, 근거 4~6줄, 타임라인·ELA 히트맵을 보여 줍니다. 리포트 복사·JSON·인쇄(PDF)·공유 카드 PNG 저장, A/B 나란히 비교, 로컬 이력을 지원합니다.</p>
         <div class="step-tags"><span data-i18n="ticks.0">0 안전</span><span data-i18n="ticks.35">35 주의</span><span data-i18n="ticks.65">65 위험</span></div>
       </div>
     </div>
@@ -1193,19 +1569,19 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
     <div class="section-head">
       <span class="eyebrow" data-i18n="price.eyebrow">PRICING</span>
       <h2 data-i18n="price.h2">요금제</h2>
-      <p data-i18n="price.p">개인은 무료로 음성·이미지 위조 신호를 바로 확인하고, 기업은 팀 도입과 내선·의심 통화·캡처 대응을 위한 파일럿으로 시작합니다.</p>
+      <p data-i18n="price.p">개인은 무료로 음성·이미지·동영상 위조 신호를 바로 확인하고, 기업은 팀 도입과 내선·의심 통화·캡처·릴스 대응을 위한 파일럿으로 시작합니다.</p>
     </div>
     <div class="pricing-grid">
       <div class="price-card">
         <div class="plan-name" data-i18n="price.free.name">FREE · 무료 체험</div>
         <div class="price-line"><span class="amount">₩0</span><span class="unit" data-i18n="price.free.unit">/ 개인용</span></div>
-        <p class="plan-desc" data-i18n="price.free.desc">보이스피싱·딥페이크·합성 캡처가 의심되는 음성과 이미지를 누구나 무료로 1차 확인해 보세요.</p>
+        <p class="plan-desc" data-i18n="price.free.desc">보이스피싱·딥페이크·합성 캡처·편집된 릴스가 의심되는 음성, 이미지, 동영상을 누구나 무료로 1차 확인해 보세요.</p>
         <ul class="plan-features">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.free.f1">월 5건 무료 분석 (내장 샘플 4종 무제한)</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.free.f1">월 5건 무료 분석 (내장 샘플 6종 무제한)</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.free.f2">음성 6대 음향 지표 + 스펙트로그램 히트맵</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.free.f3">이미지 4대 픽셀 포렌식 지표 + ELA 히트맵·RGB 히스토그램</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.free.f4">로컬 분석 이력 30건 · 리포트 복사·JSON·인쇄(PDF)</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.free.f5">브라우저 내 분석 — 파일 서버 전송 없음</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.free.f4">동영상·릴스 8~12 키프레임 타임라인 + 의심 프레임 ELA 히트맵</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.free.f5">A/B 비교 모드 · 로컬 이력 30건 · 복사·JSON·PDF·공유 카드 PNG</span></li>
         </ul>
         <a class="btn btn-ghost" href="#analyzer" data-i18n="price.free.cta">무료로 체험하기</a>
       </div>
@@ -1217,12 +1593,12 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
         <ul class="plan-features">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.ent.f1">무료 보안 시연 — 동의 받은 임원 목소리·캡처로 딥페이크 구분 테스트</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.ent.f2">팀 좌석·대량 분석·중앙 분석 이력 대시보드</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.ent.f3">정식 버전 AI 판별 모델·클라우드 API 연동 (v0.3 예정)</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.ent.f3">정식 버전 AI 판별 모델·클라우드 API 연동 (추후 예정)</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.ent.f4">임직원 보이스피싱·이미지 사칭 대응 가이드·교육 자료</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="price.ent.f5">전담 지원·보안 검토(Q&A) 자료 제공</span></li>
         </ul>
         <a class="btn btn-primary" href="#contact" data-i18n="price.ent.cta">도입 문의하기</a>
-        <p class="price-note" data-i18n="price.note">* 요금제는 1차 시제품 기준 예시이며, 파일럿 결과와 정식 버전 출시 시점에 맞춰 확정됩니다. 1차 시제품은 신호·픽셀 포렌식 기반 스크리닝 도구로, 판별 정확도를 보장하지 않습니다.</p>
+        <p class="price-note" data-i18n="price.note">* 요금제는 1차 시제품 v0.3 기준 예시이며, 파일럿 결과와 정식 버전 출시 시점에 맞춰 확정됩니다. 1차 시제품은 신호·픽셀·프레임 포렌식 기반 스크리닝 도구로, 판별 정확도를 보장하지 않습니다.</p>
       </div>
     </div>
   </div>
@@ -1314,7 +1690,7 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
           </svg>
           <span><span class="brand-name">Fake<span>Guard</span></span><span class="brand-sub">APEX CORE INDUSTRIES</span></span>
         </a>
-        <p data-i18n="foot.brand">AI 음성·이미지 위조 탐지. Apex Core Industries 제1호 프로젝트 · 1차 시제품 v0.2.</p>
+        <p data-i18n="foot.brand">AI 음성·이미지·동영상 위조 탐지. Apex Core Industries 제1호 프로젝트 · 1차 시제품 v0.3.</p>
         <p class="mono" style="font-size:11px;letter-spacing:.01em">GitHub: nec7900/apex-fakeguard<br>Live: apex-fakeguard.vercel.app</p>
       </div>
       <div class="footer-col">
@@ -1323,7 +1699,7 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
         <a href="#how" data-i18n="nav.how">작동 원리</a>
         <a href="#pricing" data-i18n="nav.pricing">요금제</a>
         <a href="#contact" data-i18n="nav.contact">도입 문의</a>
-        <button type="button" id="apiOpenBtnFooter" data-i18n="foot.api">API Docs · v0.3 Preview</button>
+        <button type="button" id="apiOpenBtnFooter" data-i18n="foot.api">API Docs · Cloud Preview</button>
       </div>
       <div class="footer-col">
         <h4 data-i18n="foot.company">COMPANY</h4>
@@ -1345,7 +1721,7 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
     <div class="modal-head">
       <div>
         <span class="m-sub">APEX CORE INDUSTRIES · DEVELOPER PREVIEW</span>
-        <h3 id="apiModalTitle">API Docs · v0.3 Preview</h3>
+        <h3 id="apiModalTitle" data-i18n="api.title">API Docs · Cloud API Preview</h3>
       </div>
       <button type="button" class="modal-close" id="apiCloseBtn" aria-label="닫기" data-i18n-aria="api.closeAria">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -1368,13 +1744,18 @@ button.nav-link{background:none;border:0;padding:0;cursor:pointer;font-family:in
 # Image Shield — upload a photo or screenshot
 curl -X POST https://api.apexcore.example/v2/analyze/image \
   -H "Authorization: Bearer $APEX_API_KEY" \
-  -F "file=@suspect_capture.jpg"</code></pre>
+  -F "file=@suspect_capture.jpg"
+
+# Video Shield — upload a short clip or reel
+curl -X POST https://api.apexcore.example/v2/analyze/video \
+  -H "Authorization: Bearer $APEX_API_KEY" \
+  -F "file=@suspect_reel.mp4"</code></pre>
       </div>
     </div>
 
     <div class="api-pane hidden" data-api-pane="python" role="tabpanel">
       <div class="api-block">
-        <div class="api-block-head"><span><span class="api-method">POST</span>/v2/analyze/audio &amp; /v2/analyze/image</span><button type="button" class="api-copy" data-copy-code="codePy" data-i18n="api.copy">복사</button></div>
+        <div class="api-block-head"><span><span class="api-method">POST</span>/v2/analyze/audio · image · video</span><button type="button" class="api-copy" data-copy-code="codePy" data-i18n="api.copy">복사</button></div>
         <pre><code id="codePy">import requests
 
 BASE = "https://api.apexcore.example/v2"
@@ -1390,17 +1771,23 @@ def analyze_image(path):
     with open(path, "rb") as f:
         r = requests.post(f"{BASE}/analyze/image", headers=HEADERS,
                           files={"file": f}, timeout=60)
-    return r.json()</code></pre>
+    return r.json()
+
+def analyze_video(path):
+    with open(path, "rb") as f:
+        r = requests.post(f"{BASE}/analyze/video", headers=HEADERS,
+                          files={"file": f}, timeout=120)
+    return r.json()  # + "frames": [{"t": sec, "risk": 0-100}, ...]</code></pre>
       </div>
     </div>
 
     <div class="api-pane hidden" data-api-pane="js" role="tabpanel">
       <div class="api-block">
-        <div class="api-block-head"><span><span class="api-method">POST</span>/v2/analyze/audio &amp; /v2/analyze/image</span><button type="button" class="api-copy" data-copy-code="codeJs" data-i18n="api.copy">복사</button></div>
+        <div class="api-block-head"><span><span class="api-method">POST</span>/v2/analyze/audio · image · video</span><button type="button" class="api-copy" data-copy-code="codeJs" data-i18n="api.copy">복사</button></div>
         <pre><code id="codeJs">const BASE = "https://api.apexcore.example/v2";
 
 // Call from your backend — never expose API keys in browser code.
-async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
+async function analyze(endpoint, file) {   // endpoint: "audio" | "image" | "video"
   const form = new FormData();
   form.append("file", file);
   const res = await fetch(`${BASE}/analyze/${endpoint}`, {
@@ -1413,7 +1800,7 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
       </div>
     </div>
 
-    <p class="api-note" data-i18n="api.note">이 문서는 v0.3 클라우드 API의 예정 사양이며, 현재 v0.2에서는 브라우저 로컬 엔진만 동작합니다. 이 페이지는 어떤 네트워크 요청도 보내지 않습니다.</p>
+    <p class="api-note" data-i18n="api.note">이 문서는 추후 연동할 클라우드 API의 예정 사양이며, 현재 v0.3에서는 브라우저 로컬 엔진만 동작합니다. 이 페이지는 어떤 네트워크 요청도 보내지 않습니다.</p>
   </div>
 </div>
 
@@ -1422,7 +1809,7 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
 <script>
 "use strict";
 /* ============================================================================
-   FakeGuard v0.2 — browser-only multimodal forgery analyzer
+   FakeGuard v0.3 — browser-only multimodal forgery analyzer
    Audio Shield: real Web Audio API FFT (OfflineAudioContext + AnalyserNode)
    Image Shield: real canvas pixel forensics (ELA / Laplacian / metadata / RGB)
    No network calls, no random scores.
@@ -1444,7 +1831,7 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
   /* ------------------------------------------------------------ constants */
   const LS_LANG = 'fg.v2.lang';
   const LS_HIST = 'fg.v2.history';
-  const VERSION = '0.2';
+  const VERSION = '0.3';
   const HIST_MAX = 30;
   const FFT_SIZE = 2048;
   const HOP = 2048;
@@ -1458,6 +1845,12 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
   const META_SCAN_BYTES = 256 * 1024;
   const WEIGHTS = { hf: 0.24, noise: 0.20, loud: 0.15, pitch: 0.19, flat: 0.11, zcr: 0.11 };
   const IMG_WEIGHTS = { ela: 0.30, noise: 0.30, meta: 0.20, rgb: 0.20 };
+  const VID_MAX_BYTES = 80 * 1024 * 1024;
+  const VID_EXT = /\.(mp4|webm|m4v|mov)$/i;
+  const VID_MAX_SIDE = 480;
+  const VID_MIN_SEC = 0.2;
+  const VID_DEMO_FRAMES = 12;
+  const VID_WEIGHTS = { ela: 0.20, noise: 0.24, rgb: 0.12, temporal: 0.32, mix: 0.12 };
   const COLORS = { safe: '#2fe3a1', warn: '#ffb547', danger: '#ff4d6d' };
 
   /* ------------------------------------------------------- i18n dictionary */
@@ -1468,7 +1861,7 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
       'nav.aria': '주요 메뉴', 'nav.analyzer': '분석기', 'nav.how': '작동 원리', 'nav.pricing': '요금제', 'nav.contact': '도입 문의',
       'nav.api': 'API Docs', 'nav.cta': '무료 분석하기', 'nav.ctaArrow': '무료 분석하기 →',
       'nav.toggle': '메뉴 열기', 'nav.toggleClose': '메뉴 닫기', 'nav.mobileAria': '모바일 메뉴',
-      'hero.pill': 'AI 음성·이미지 위조 탐지 · 1차 시제품 v0.2',
+      'hero.pill': 'AI 음성·이미지·동영상 위조 탐지 · 1차 시제품 v0.3',
       'hero.h1': '귀를 속이는 목소리도,<br><span class="grad">눈을 속이는 이미지도 읽어냅니다.</span>',
       'hero.lead': 'FakeGuard는 AI가 만든 딥페이크 목소리와 합성·편집 이미지를 <strong>6가지 음향 지표</strong>와 <strong>4가지 픽셀 포렌식 지표</strong>로 분석해 <strong>0~100% 위험도와 근거</strong>를 즉시 보여 줍니다. 설치도, 서버 업로드도 필요 없습니다.',
       'hero.ctaPrimary': '무료로 분석하기', 'hero.ctaSecondary': '도입 문의',
@@ -1573,14 +1966,14 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
       'form.success.h': '데모 신청 내용이 저장되었습니다',
       'form.success.p': '이 1차 시제품에는 실제 전송 서버가 아직 연결되어 있지 않아, 아래 내용은 이 브라우저에만 저장되었습니다. 외부로 발송되지 않았습니다. 정식 오픈 후 이 내용을 바탕으로 연락드리겠습니다.',
       'form.copy': '신청 내용 복사', 'form.new': '새 신청 작성',
-      'foot.brand': 'AI 음성·이미지 위조 탐지. Apex Core Industries 제1호 프로젝트 · 1차 시제품 v0.2.',
+      'foot.brand': 'AI 음성·이미지·동영상 위조 탐지. Apex Core Industries 제1호 프로젝트 · 1차 시제품 v0.3.',
       'foot.product': 'PRODUCT', 'foot.api': 'API Docs · v0.3 Preview', 'foot.company': 'COMPANY',
       'foot.pilot': '기업 파일럿', 'foot.security': '보안·개인정보 안내', 'foot.owner': '책임: 나은찬 대표 · 자비스 총괄',
       'foot.legal1': '© 2026 FakeGuard · Apex Core Industries. 1차 시제품 시연용 페이지입니다.',
       'foot.legal2': 'FakeGuard의 분석 결과는 참고 정보이며 법적 증거로 사용할 수 없습니다. 의심스러운 금전 요청은 항상 공식 번호로 재확인하세요.',
       'api.banner': 'v0.3 클라우드 API 사양 미리보기 (현재 라이브 엔진은 브라우저 로컬 실행)',
       'api.closeAria': '닫기', 'api.copy': '복사', 'api.tabsAria': 'API 코드 예시',
-      'api.note': '이 문서는 v0.3 클라우드 API의 예정 사양이며, 현재 v0.2에서는 브라우저 로컬 엔진만 동작합니다. 이 페이지는 어떤 네트워크 요청도 보내지 않습니다.',
+      'api.note': '이 문서는 추후 연동할 클라우드 API의 예정 사양이며, 현재 v0.3에서는 브라우저 로컬 엔진만 동작합니다. 이 페이지는 어떤 네트워크 요청도 보내지 않습니다.',
       'err.audioType': '오디오 파일만 분석할 수 있습니다. .mp3, .wav, .m4a 형식의 음성 파일을 올려 주세요.',
       'err.audioSize': '파일이 너무 큽니다(최대 60MB). 30초 이내 구간만 잘라서 올려 주세요.',
       'err.audioShort': '오디오가 너무 짧습니다({sec}초). 최소 0.4초 이상의 음성이 필요합니다.',
@@ -1622,7 +2015,7 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
       'nav.aria': 'Main menu', 'nav.analyzer': 'Analyzer', 'nav.how': 'How it works', 'nav.pricing': 'Pricing', 'nav.contact': 'Contact sales',
       'nav.api': 'API Docs', 'nav.cta': 'Analyze free', 'nav.ctaArrow': 'Analyze free →',
       'nav.toggle': 'Open menu', 'nav.toggleClose': 'Close menu', 'nav.mobileAria': 'Mobile menu',
-      'hero.pill': 'AI voice & image forgery detection · v0.2 preview build',
+      'hero.pill': 'AI voice, image & video forgery detection · v0.3 preview build',
       'hero.h1': 'Deceptive voices and doctored images,<br><span class="grad">read at the signal and pixel level.</span>',
       'hero.lead': 'FakeGuard analyzes deepfake voices and synthetic or edited images with <strong>six acoustic metrics</strong> and <strong>four pixel-forensic metrics</strong>, showing a <strong>0–100% risk score and evidence</strong> instantly. No install, no server upload.',
       'hero.ctaPrimary': 'Analyze for free', 'hero.ctaSecondary': 'Talk to sales',
@@ -1707,13 +2100,13 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
       'price.ent.f4': 'Voice-phishing and image-impersonation response guides for staff',
       'price.ent.f5': 'Dedicated support and security review (Q&A) material',
       'price.ent.cta': 'Contact sales',
-      'price.note': '* Pricing is illustrative for the v0.2 preview build and will be fixed after pilots and the formal release. This build is a signal and pixel-forensic screening tool and does not guarantee detection accuracy.',
+      'price.note': '* Pricing is illustrative for the v0.3 preview build and will be fixed after pilots and the formal release. This build is a signal, pixel and frame-forensic screening tool and does not guarantee detection accuracy.',
       'contact.eyebrow': 'REQUEST A DEMO',
       'contact.h2': 'Would you like to test it<br>on your own voice and captures?',
       'contact.p': 'With 30 seconds of a consented executive voice sample we build a fake "urgent transfer" voice in five minutes. In a free 30-minute session, see for yourself how many attendees can tell real from fake.',
       'contact.pt1': 'Only samples with prior written consent are used and discarded right after the demo',
       'contact.pt2': '30-minute online or on-site sessions for financial and general enterprises',
-      'contact.pt3': 'Illustrative v0.2 quote and a pilot proposal included',
+      'contact.pt3': 'Illustrative v0.3 quote and a pilot proposal included',
       'form.company': 'Company', 'form.company.ph': 'e.g. Hanbit Bank Security Team',
       'form.name': 'Your name', 'form.name.ph': 'e.g. Kim Bohan',
       'form.email': 'Work email', 'form.email.ph': 'name@company.com',
@@ -1727,14 +2120,14 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
       'form.success.h': 'Your demo request was saved',
       'form.success.p': 'This preview build has no sending server yet, so the details below were saved in this browser only. Nothing was sent externally. After the formal launch we will contact you based on this request.',
       'form.copy': 'Copy request', 'form.new': 'New request',
-      'foot.brand': 'AI voice & image forgery detection. Apex Core Industries project #1 · v0.2 preview build.',
+      'foot.brand': 'AI voice, image & video forgery detection. Apex Core Industries project #1 · v0.3 preview build.',
       'foot.product': 'PRODUCT', 'foot.api': 'API Docs · v0.3 Preview', 'foot.company': 'COMPANY',
       'foot.pilot': 'Enterprise pilot', 'foot.security': 'Security & privacy', 'foot.owner': 'Owner: Naeunchan · PM: Jarvis',
       'foot.legal1': '© 2026 FakeGuard · Apex Core Industries. Preview build for demonstration.',
       'foot.legal2': 'FakeGuard results are reference information and not legal evidence. Always re-confirm suspicious money requests through an official number.',
       'api.banner': 'v0.3 cloud API specification preview (the live engine today runs locally in your browser)',
       'api.closeAria': 'Close', 'api.copy': 'Copy', 'api.tabsAria': 'API code examples',
-      'api.note': 'This document previews the planned v0.3 cloud API. In v0.2 only the local in-browser engine runs. This page sends no network requests.',
+      'api.note': 'This document previews the planned cloud API. In v0.3 only the local in-browser engine runs. This page sends no network requests.',
       'err.audioType': 'Only audio files can be analyzed. Upload an .mp3, .wav or .m4a voice file.',
       'err.audioSize': 'File is too large (max 60 MB). Trim it to 30 seconds or less.',
       'err.audioShort': 'Audio is too short ({sec}s). At least 0.4 s is required.',
@@ -1772,6 +2165,190 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     }
   };
 
+  /* ============================================================================
+     v0.3 i18n — updated copy + Video Shield / Compare / Share card keys (KR | EN)
+     ============================================================================ */
+  Object.assign(I18N.ko, {
+    'doc.title': 'FakeGuard — AI 음성·이미지·동영상 위조 탐지',
+    'doc.desc': 'FakeGuard는 AI가 만든 딥페이크 목소리, 합성·편집 이미지, 프레임을 편집한 동영상·릴스를 주파수·픽셀·프레임 포렌식 신호로 분석해 0~100% 위험도와 근거를 즉시 보여 주는 브라우저 기반 1차 판별 엔진입니다.',
+    'og.title': 'FakeGuard — AI 음성·이미지·동영상 위조 탐지',
+    'og.desc': '딥페이크 목소리, 합성·편집 이미지, 프레임을 편집한 동영상까지 — 브라우저 안에서 실제 신호·픽셀·프레임 연산으로 0~100% 위험도와 근거를 즉시 확인하세요. 설치·서버 업로드 없음.',
+    'hero.pill': 'AI 음성·이미지·동영상 위조 탐지 · 1차 시제품 v0.3',
+    'hero.h1': '귀를 속이는 목소리도,<br><span class="grad">눈과 프레임을 속이는 것도 읽어냅니다.</span>',
+    'hero.lead': 'FakeGuard는 AI가 만든 딥페이크 목소리, 합성·편집 이미지, 프레임을 편집한 동영상·릴스를 <strong>6가지 음향 지표</strong>, <strong>4가지 픽셀 포렌식 지표</strong>, <strong>프레임 타임라인 분석</strong>으로 읽어 <strong>0~100% 위험도와 근거</strong>를 즉시 보여 줍니다. 설치도, 서버 업로드도 필요 없습니다.',
+    'feat1.p': 'Web Audio API FFT, 캔버스 픽셀 연산, 동영상 키프레임 분석으로 직접 계산합니다. 랜덤 점수가 아닙니다.',
+    'feat2.h': '음향 6 + 이미지 4 + 영상 5 지표',
+    'feat2.p': '고주파·배경 소음·음량·피치·스펙트럼 평탄도·영교차율 + ELA·라플라시안·메타데이터·RGB 엔트로피 + 프레임 ELA·노이즈·엔트로피·변화량·불일치.',
+    'feat4.h': '복사·JSON·PDF·공유 카드',
+    'feat4.p': '결과를 텍스트 복사, JSON 다운로드, 인쇄/PDF, 1080×1080 공유 카드 PNG로 남기고 로컬 이력으로 관리합니다.',
+    'an.p': '오디오 파일·내장 샘플·마이크, 이미지 파일·내장 샘플, 동영상·릴스 파일·내장 데모를 넣으면 브라우저 안에서 실제 신호·픽셀·프레임 연산으로 위험도와 근거를 보여 드립니다. 두 결과를 A/B 슬롯에 담아 나란히 비교할 수도 있습니다.',
+    'tab.video': '🎬 동영상·릴스 탐지 (Video Shield)',
+    'tab.compare': '⚖️ A/B 비교 (Compare)',
+    'audio.limit': '현재 1차 판별 엔진은 브라우저 내 실제 음향 신호 연산 기반 1차 판별이며 법적 증거가 아닙니다. 클라우드 AI 딥러닝 모델 연동은 추후 예정입니다. 결과는 참고용으로만 사용하고, 금전·개인정보 요청은 반드시 다른 경로로 확인하세요.',
+    'img.limit': '이미지 1차 판별은 브라우저 내 실제 픽셀 포렌식(ELA·라플라시안·메타데이터·RGB 분포) 연산 기반이며 법적 증거가 아닙니다. 클라우드 AI 딥러닝 모델 연동은 추후 예정입니다. 결과는 참고용으로만 사용하세요.',
+    'how.p': '복잡한 포렌식 장비 없이, 브라우저에 이미 들어 있는 Web Audio API와 Canvas가 소리·픽셀·동영상 키프레임을 직접 뜯어봅니다.',
+    'how.s1.p': '음성 파일·내장 샘플·마이크, 이미지 파일·내장 샘플, 또는 동영상·릴스 파일·내장 데모를 고릅니다. 파일은 기기 밖으로 나가지 않습니다.',
+    'how.s2.p': '음성은 약 0.05초마다 FFT로 6대 음향 지표를, 이미지는 ELA·라플라시안·메타데이터·RGB 4대 지표를, 동영상은 8~12개 키프레임마다 ELA·노이즈·엔트로피와 프레임 간 변화량까지 실제로 계산합니다.',
+    'how.s3.p': '0~100% 위험도, 안전·주의·위험 등급, 근거 4~6줄, 타임라인·ELA 히트맵을 보여 줍니다. 리포트 복사·JSON·인쇄(PDF)·공유 카드 PNG 저장, A/B 나란히 비교, 로컬 이력을 지원합니다.',
+    'price.p': '개인은 무료로 음성·이미지·동영상 위조 신호를 바로 확인하고, 기업은 팀 도입과 내선·의심 통화·캡처·릴스 대응을 위한 파일럿으로 시작합니다.',
+    'price.free.desc': '보이스피싱·딥페이크·합성 캡처·편집된 릴스가 의심되는 음성, 이미지, 동영상을 누구나 무료로 1차 확인해 보세요.',
+    'price.free.f1': '월 5건 무료 분석 (내장 샘플 6종 무제한)',
+    'price.free.f4': '동영상·릴스 8~12 키프레임 타임라인 + 의심 프레임 ELA 히트맵',
+    'price.free.f5': 'A/B 비교 모드 · 로컬 이력 30건 · 복사·JSON·PDF·공유 카드 PNG',
+    'price.ent.f3': '정식 버전 AI 판별 모델·클라우드 API 연동 (추후 예정)',
+    'price.note': '* 요금제는 1차 시제품 v0.3 기준 예시이며, 파일럿 결과와 정식 버전 출시 시점에 맞춰 확정됩니다. 1차 시제품은 신호·픽셀·프레임 포렌식 기반 스크리닝 도구로, 판별 정확도를 보장하지 않습니다.',
+    'foot.brand': 'AI 음성·이미지·동영상 위조 탐지. Apex Core Industries 제1호 프로젝트 · 1차 시제품 v0.3.',
+    'foot.api': 'API Docs · Cloud Preview',
+    'api.title': 'API Docs · Cloud API Preview',
+    'api.banner': '클라우드 API 사양 미리보기 (현재 v0.3 라이브 엔진은 브라우저 로컬 실행)',
+    'api.note': '이 문서는 추후 연동할 클라우드 API의 예정 사양이며, 현재 v0.3에서는 브라우저 로컬 엔진만 동작합니다. 이 페이지는 어떤 네트워크 요청도 보내지 않습니다.',
+    'hist.note': '최근 분석 30건을 이 브라우저에만 저장합니다. 원본 오디오·이미지·동영상 데이터(바이트)는 저장하지 않으며 유형·파일명·시각·위험도·등급·주요 지표 요약만 남깁니다.',
+    'hist.video': '동영상', 'hist.type.video': '동영상',
+    'act.share': '공유 카드 저장 (PNG)', 'act.cmpA': 'A에 담기', 'act.cmpB': 'B에 담기',
+    'meta.keyframes': '키프레임',
+    'gauge.vidrisk': '영상 합성·편집 위험도',
+    'toast.share': '공유 카드 PNG가 저장되었습니다', 'toast.shareFail': '공유 카드 생성에 실패했습니다',
+    'video.dz.aria': '동영상 파일 업로드 — 클릭하거나 파일을 끌어다 놓으세요',
+    'video.dz.title': '동영상 파일을 여기로 끌어다 놓기',
+    'video.dz.sub': '또는 클릭해서 선택 · .mp4 .webm .mov · 최대 80MB',
+    'video.samples': '내장 데모 프레임 시퀀스로 바로 체험',
+    'video.sA.title': '자연스러운 연속 변화', 'video.sA.sub': '캔버스 실시간 생성 · 부드러운 장면 이동',
+    'video.sB.title': '인위적 점프·평탄·혼합', 'video.sB.sub': '캔버스 실시간 생성 · 컷 점프·정지 프레임 혼합',
+    'video.note': '모든 분석은 이 기기 안에서만 실행됩니다. 동영상 파일은 서버로 전송되지 않습니다.',
+    'video.empty.title': '아직 분석한 동영상이 없습니다',
+    'video.empty.sub': '왼쪽에서 동영상 파일을 올리거나, 내장 데모 A/B를 눌러 보세요. 프레임별 ELA·노이즈·엔트로피·변화량을 계산해 타임라인과 의심 프레임을 보여 드립니다.',
+    'video.proc.title': '키프레임을 추출하고 프레임 포렌식을 계산하는 중…', 'video.proc.sub': '영상 길이에 걸쳐 균등한 키프레임을 뽑아 분석합니다.',
+    'video.proc.fileTitle': '동영상 파일을 해독하는 중…',
+    'video.proc.sampleTitle': '내장 데모 프레임 시퀀스를 만드는 중…',
+    'video.proc.sampleSubA': '부드럽게 움직이는 자연스러운 장면 프레임 12장을 생성합니다.',
+    'video.proc.sampleSubB': '평탄 그라디언트·컷 점프·정지 프레임이 섞인 프레임 12장을 생성합니다.',
+    'video.proc.analyzeTitle': '프레임별 ELA·노이즈·엔트로피를 분석하는 중…', 'video.proc.analyzeSub': '재압축 편차와 프레임 간 변화량을 실제로 계산합니다.',
+    'video.step1': '01 키프레임 추출', 'video.step2': '02 프레임 ELA 재압축', 'video.step3': '03 노이즈·엔트로피', 'video.step4': '04 변화량 분석', 'video.step5': '05 리포트 생성',
+    'video.limit': '동영상 1차 판별은 브라우저 내 실제 신호·픽셀·프레임 연산(키프레임 ELA·라플라시안·RGB 엔트로피·프레임 간 변화량) 기반이며, 법적 증거가 아닙니다. 클라우드 AI 딥러닝 모델 연동은 추후 예정입니다. 결과는 참고용으로만 사용하세요.',
+    'video.chart.timeline': '프레임별 위험도 타임라인 · Timeline',
+    'video.chart.strip': '가장 의심스러운 프레임 썸네일 스트립',
+    'video.chart.strip.sub': '위험도 높은 순 · 클릭하면 아래 ELA 히트맵 확인',
+    'video.chart.frame': '선택한 프레임 · Frame', 'video.chart.ela': 'ELA 열화 히트맵 · Error Level Analysis', 'video.chart.ela.sub': '재압축 편차 ×12 증폭',
+    'video.sel': '선택한 프레임 #{i} · {t}초 · 위험도 {r}%',
+    'video.tlInfo': '키프레임 {n}개 · 최고 위험 {max}% (프레임 #{i})',
+    'mv.ela': '프레임 ELA 재압축 편차', 'mv.noise': '프레임 라플라시안 노이즈 분산', 'mv.rgb': '프레임 RGB 엔트로피·클리핑', 'mv.temporal': '프레임 간 변화량 일관성', 'mv.mix': '프레임 간 위험도 불일치',
+    'err.vidType': '동영상 파일만 분석할 수 있습니다. .mp4, .webm, .mov 형식의 동영상을 올려 주세요.',
+    'err.vidSize': '동영상이 너무 큽니다(최대 80MB). 길이를 줄이거나 화질을 낮춰 다시 올려 주세요.',
+    'err.vidDecode': '이 동영상을 읽을 수 없습니다. 브라우저가 지원하는 형식(.mp4/.webm/.mov, H.264·VP8·VP9)인지, 파일이 손상되지 않았는지 확인해 주세요.',
+    'err.vidShort': '동영상이 너무 짧습니다({sec}초). 최소 0.2초 이상의 영상이 필요합니다.',
+    'err.vidProcess': '동영상 분석 중 문제가 발생했습니다. 다른 파일로 다시 시도해 주세요.',
+    'err.vidSample': '내장 데모 프레임을 만드는 중 문제가 발생했습니다. 브라우저를 새로고침해 주세요.',
+    'cmp.status.wait': 'A·B 두 결과를 기다리는 중', 'cmp.status.onlyA': 'A만 있음 — B를 담아 주세요', 'cmp.status.onlyB': 'B만 있음 — A를 담아 주세요',
+    'cmp.status.ready': '비교 준비 완료', 'cmp.status.busy': '내장 샘플 비교를 준비하는 중…',
+    'cmp.presets': '빠른 채우기 — 내장 샘플 A/B 비교',
+    'cmp.preset.audio': '🔊 음성 샘플 A vs B', 'cmp.preset.image': '🖼️ 이미지 샘플 A vs B', 'cmp.preset.video': '🎬 동영상 데모 A vs B',
+    'cmp.slotA': '슬롯 A', 'cmp.slotB': '슬롯 B', 'cmp.clear': '비우기',
+    'cmp.empty': '아직 비어 있습니다. 결과 화면에서 [A에 담기]를 누르거나 위의 빠른 채우기 버튼을 사용하세요.',
+    'cmp.deltaLabel': 'Δ 위험도 차이',
+    'cmp.deltaUp': 'B의 위험도가 A보다 {d}%p 높습니다', 'cmp.deltaDown': 'B의 위험도가 A보다 {d}%p 낮습니다', 'cmp.deltaSame': 'A와 B의 위험도가 같습니다',
+    'cmp.chart': '지표별 A vs B 위험 계수',
+    'cmp.notice.diffType': '서로 다른 유형(음성·이미지·동영상)은 위험도 차이(Δ)만 비교합니다. 지표별 비교는 같은 유형끼리 가능합니다.',
+    'cmp.swap': 'A ↔ B 바꾸기', 'cmp.reset': '초기화', 'cmp.copy': '비교 결과 복사',
+    'cmp.type.audio': '음성', 'cmp.type.image': '이미지', 'cmp.type.video': '동영상',
+    'toast.cmpAdded': '슬롯 {slot}에 담았습니다', 'toast.cmpNoResult': '먼저 분석 결과를 만든 뒤 담아 주세요', 'toast.cmpCopied': '비교 결과가 복사되었습니다', 'toast.cmpPresetFail': '내장 샘플 비교를 준비하지 못했습니다',
+    'card.kicker': 'FIRST-PASS FORENSIC REPORT · v0.3',
+    'card.evidence': '핵심 근거 TOP 3',
+    'card.limit': '브라우저 내 실제 신호·픽셀·프레임 연산 기반 1차 판별이며 법적 증거가 아닙니다. 클라우드 AI 딥러닝 모델 연동은 추후 예정입니다.',
+    'card.footer': 'apex-fakeguard.vercel.app', 'card.product': 'FakeGuard v0.3 · Apex Core Industries',
+    'card.engine.audio': 'AUDIO SHIELD · 음성 위조 탐지', 'card.engine.image': 'IMAGE SHIELD · 이미지 포렌식', 'card.engine.video': 'VIDEO SHIELD · 프레임 포렌식'
+  });
+
+  Object.assign(I18N.en, {
+    'doc.title': 'FakeGuard — AI voice, image & video forgery detection',
+    'doc.desc': 'FakeGuard analyzes deepfake voices, synthetic or edited images and edited video or reels with frequency, pixel and frame-forensic signals, showing a 0–100% risk score and the evidence instantly in your browser.',
+    'og.title': 'FakeGuard — AI voice, image & video forgery detection',
+    'og.desc': 'Deepfake voices, edited images and spliced video or reels — real signal, pixel and frame processing in your browser gives a 0–100% risk score and evidence instantly. No install, no server upload.',
+    'hero.pill': 'AI voice, image & video forgery detection · v0.3 preview build',
+    'hero.h1': 'Deceptive voices and doctored images,<br><span class="grad">and spliced video — read frame by frame.</span>',
+    'hero.lead': 'FakeGuard reads AI deepfake voices, synthetic or edited images and edited video or reels with <strong>six acoustic metrics</strong>, <strong>four pixel-forensic metrics</strong> and a <strong>frame timeline analysis</strong>, showing a <strong>0–100% risk score and evidence</strong> instantly. No install, no server upload.',
+    'feat1.p': 'Computed directly with Web Audio API FFT, canvas pixel math and video keyframe analysis. No random scores.',
+    'feat2.h': '6 acoustic + 4 image + 5 video metrics',
+    'feat2.p': 'High frequency, room noise, loudness, pitch, spectral flatness, ZCR variance + ELA, Laplacian, metadata, RGB entropy + frame ELA, noise, entropy, change and inconsistency.',
+    'feat4.h': 'Copy · JSON · PDF · share card',
+    'feat4.p': 'Copy the report as text, download JSON, print or save as PDF, export a 1080×1080 share card PNG, and track runs in local history.',
+    'an.p': 'Add an audio file, a built-in sample or your microphone, an image file or sample, or a video/reels file or built-in demo. Real signal, pixel and frame processing in your browser shows the risk score and evidence — and you can place two results in slots A/B to compare them side by side.',
+    'tab.video': '🎬 Video & Reels Detection (Video Shield)',
+    'tab.compare': '⚖️ A/B Compare (Compare)',
+    'audio.limit': 'This first-pass engine relies on real acoustic signal processing inside your browser and is not legal evidence. A cloud AI deep-learning model is planned. Use results as reference only, and re-confirm any money or personal-data request through another channel.',
+    'img.limit': 'Image first-pass detection relies on real pixel forensics inside your browser (ELA, Laplacian, metadata, RGB distribution) and is not legal evidence. A cloud AI deep-learning model is planned. Use results as reference only.',
+    'how.p': 'No forensic lab needed: the Web Audio API and Canvas already in your browser take sound, pixels and video keyframes apart directly.',
+    'how.s1.p': 'Choose an audio file, a built-in sample or the microphone, an image file or sample, or a video/reels file or built-in demo. Files never leave your device.',
+    'how.s2.p': 'Audio gets an FFT every ~0.05 s for six acoustic metrics; images get ELA, Laplacian, metadata and RGB distribution; video gets 8–12 keyframes with ELA, noise, entropy and inter-frame change — all computed for real.',
+    'how.s3.p': 'See a 0–100% risk score, Safe / Caution / Danger grade, 4–6 lines of evidence, a timeline and ELA heatmaps. Copy, download JSON, print (PDF), save a share card PNG, compare A/B and keep local history.',
+    'price.p': 'Individuals check voice, image and video forgery signals for free; companies start with a pilot for teams, call centers, suspicious captures and reels.',
+    'price.free.desc': 'Anyone can take a first look at suspected voice-phishing, deepfake, synthetic-capture or edited-reel audio, images and video for free.',
+    'price.free.f1': '5 free analyses per month (6 built-in samples unlimited)',
+    'price.free.f4': 'Video & reels: 8–12 keyframe timeline + suspicious frame ELA heatmap',
+    'price.free.f5': 'A/B compare mode · 30 local history records · copy · JSON · PDF · share card PNG',
+    'price.ent.f3': 'Formal AI detection model and cloud API integration (planned)',
+    'price.note': '* Pricing is illustrative for the v0.3 preview build and will be fixed after pilots and the formal release. This build is a signal, pixel and frame-forensic screening tool and does not guarantee detection accuracy.',
+    'foot.brand': 'AI voice, image & video forgery detection. Apex Core Industries project #1 · v0.3 preview build.',
+    'foot.api': 'API Docs · Cloud Preview',
+    'contact.pt3': 'Illustrative v0.3 quote and a pilot proposal included',
+    'api.title': 'API Docs · Cloud API Preview',
+    'api.banner': 'Cloud API specification preview (the live v0.3 engine runs locally in your browser)',
+    'api.note': 'This document previews the planned cloud API. In v0.3 only the local in-browser engine runs. This page sends no network requests.',
+    'hist.note': 'Stores the last 30 analysis runs in this browser only. Raw audio, image and video bytes are never saved — only type, file name, time, risk score, grade and a short metric summary.',
+    'hist.video': 'Video', 'hist.type.video': 'VIDEO',
+    'act.share': 'Save share card (PNG)', 'act.cmpA': 'Add to A', 'act.cmpB': 'Add to B',
+    'meta.keyframes': 'Keyframes',
+    'gauge.vidrisk': 'Video synthesis / edit risk',
+    'toast.share': 'Share card PNG downloaded', 'toast.shareFail': 'Could not create the share card',
+    'video.dz.aria': 'Upload a video file — click or drag and drop',
+    'video.dz.title': 'Drop a video file here',
+    'video.dz.sub': 'or click to browse · .mp4 .webm .mov · up to 80 MB',
+    'video.samples': 'Try a built-in demo frame sequence',
+    'video.sA.title': 'Natural continuous motion', 'video.sA.sub': 'Procedural canvas · smooth scene motion',
+    'video.sB.title': 'Artificial jump · flat · mixed', 'video.sB.sub': 'Procedural canvas · cut jumps and frozen frames',
+    'video.note': 'All analysis runs on this device only. Video files are never uploaded to a server.',
+    'video.empty.title': 'No video analyzed yet',
+    'video.empty.sub': 'Upload a video on the left, or press built-in demo A/B. Per-frame ELA, noise, entropy and change are computed into a timeline and suspicious frames.',
+    'video.proc.title': 'Extracting keyframes and computing frame forensics…', 'video.proc.sub': 'Evenly spaced keyframes across the clip are analyzed.',
+    'video.proc.fileTitle': 'Decoding video file…',
+    'video.proc.sampleTitle': 'Generating the built-in demo frame sequence…',
+    'video.proc.sampleSubA': 'Creating 12 smoothly moving natural scene frames.',
+    'video.proc.sampleSubB': 'Creating 12 frames mixing flat gradients, cut jumps and frozen frames.',
+    'video.proc.analyzeTitle': 'Analyzing per-frame ELA, noise and entropy…', 'video.proc.analyzeSub': 'Recompression error and inter-frame change are computed for real.',
+    'video.step1': '01 Keyframe capture', 'video.step2': '02 Frame ELA re-encode', 'video.step3': '03 Noise & entropy', 'video.step4': '04 Change analysis', 'video.step5': '05 Report',
+    'video.limit': 'Video first-pass detection relies on real signal, pixel and frame processing inside your browser (keyframe ELA, Laplacian, RGB entropy, inter-frame change) and is not legal evidence. A cloud AI deep-learning model is planned. Use results as reference only.',
+    'video.chart.timeline': 'Per-frame risk timeline',
+    'video.chart.strip': 'Most suspicious frame thumbnail strip',
+    'video.chart.strip.sub': 'Highest risk first · click to view its ELA heatmap below',
+    'video.chart.frame': 'Selected frame · Frame', 'video.chart.ela': 'ELA heatmap · Error Level Analysis', 'video.chart.ela.sub': 'recompression error ×12 amplified',
+    'video.sel': 'Selected frame #{i} · {t}s · risk {r}%',
+    'video.tlInfo': '{n} keyframes · peak risk {max}% (frame #{i})',
+    'mv.ela': 'Frame ELA recompression error', 'mv.noise': 'Frame Laplacian noise variance', 'mv.rgb': 'Frame RGB entropy · clipping', 'mv.temporal': 'Inter-frame change consistency', 'mv.mix': 'Frame-to-frame risk inconsistency',
+    'err.vidType': 'Only video files can be analyzed. Upload an .mp4, .webm or .mov clip.',
+    'err.vidSize': 'Video is too large (max 80 MB). Trim it or lower the quality and try again.',
+    'err.vidDecode': 'Could not read this video. Check that it uses a browser-supported format (.mp4/.webm/.mov, H.264/VP8/VP9) and is not corrupted.',
+    'err.vidShort': 'Video is too short ({sec}s). At least 0.2 s is required.',
+    'err.vidProcess': 'Something went wrong during video analysis. Try another file.',
+    'err.vidSample': 'Failed to build the built-in demo frames. Refresh the browser.',
+    'cmp.status.wait': 'Waiting for results A and B', 'cmp.status.onlyA': 'Only A — add a result to B', 'cmp.status.onlyB': 'Only B — add a result to A',
+    'cmp.status.ready': 'Comparison ready', 'cmp.status.busy': 'Preparing built-in comparison…',
+    'cmp.presets': 'Quick fill — compare built-in samples A/B',
+    'cmp.preset.audio': '🔊 Audio samples A vs B', 'cmp.preset.image': '🖼️ Image samples A vs B', 'cmp.preset.video': '🎬 Video demos A vs B',
+    'cmp.slotA': 'Slot A', 'cmp.slotB': 'Slot B', 'cmp.clear': 'Clear',
+    'cmp.empty': 'Empty. Press "Add to A/B" on a result screen, or use a quick-fill button above.',
+    'cmp.deltaLabel': 'Δ risk difference',
+    'cmp.deltaUp': 'B is {d} pp riskier than A', 'cmp.deltaDown': 'B is {d} pp less risky than A', 'cmp.deltaSame': 'A and B have the same risk',
+    'cmp.chart': 'Metric risk: A vs B',
+    'cmp.notice.diffType': 'Different types (audio, image, video) are compared by risk difference (Δ) only. Metric-by-metric comparison works within the same type.',
+    'cmp.swap': 'Swap A ↔ B', 'cmp.reset': 'Reset', 'cmp.copy': 'Copy comparison',
+    'cmp.type.audio': 'Audio', 'cmp.type.image': 'Image', 'cmp.type.video': 'Video',
+    'toast.cmpAdded': 'Added to slot {slot}', 'toast.cmpNoResult': 'Run an analysis first, then add it', 'toast.cmpCopied': 'Comparison copied', 'toast.cmpPresetFail': 'Could not prepare the built-in comparison',
+    'card.kicker': 'FIRST-PASS FORENSIC REPORT · v0.3',
+    'card.evidence': 'Top 3 evidence lines',
+    'card.limit': 'First-pass detection from real signal, pixel and frame processing in your browser — not legal evidence. Cloud AI deep-learning models are planned.',
+    'card.footer': 'apex-fakeguard.vercel.app', 'card.product': 'FakeGuard v0.3 · Apex Core Industries',
+    'card.engine.audio': 'AUDIO SHIELD · voice forgery detection', 'card.engine.image': 'IMAGE SHIELD · image forensics', 'card.engine.video': 'VIDEO SHIELD · frame forensics'
+  });
+
   const state = {
     lang: 'ko',
     mode: 'audio',
@@ -1782,6 +2359,8 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     history: [],
     audio: { runToken: 0, result: null, reveal: 1, revealRaf: 0, gaugeRaf: 0, sampleCache: {}, mic: { active:false, stream:null, ctx:null, source:null, analyser:null, timer:null, frames:[], sampleRate:44100 } },
     image: { runToken: 0, result: null, gaugeRaf: 0, sampleCache: {} },
+    video: { runToken: 0, result: null, busy: false, error: false, errorKey: null, errorVars: null, gaugeRaf: 0, fm: null, selected: 0, raf: 0 },
+    compare: { A: null, B: null, busy: false, runToken: 0, sameType: false, delta: null },
     lead: null
   };
 
@@ -1808,7 +2387,7 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
       if(!raw) return [];
       const arr = JSON.parse(raw);
       if(!Array.isArray(arr)) return [];
-      return arr.filter(x => x && (x.type === 'audio' || x.type === 'image') && typeof x.score === 'number').slice(0, HIST_MAX);
+      return arr.filter(x => x && (x.type === 'audio' || x.type === 'image' || x.type === 'video') && typeof x.score === 'number').slice(0, HIST_MAX);
     } catch(e){ return []; }
   }
   function saveHistory(){ lsSet(LS_HIST, JSON.stringify(state.history.slice(0, HIST_MAX))); }
@@ -1818,6 +2397,11 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     state.lang = lang === 'en' ? 'en' : 'ko';
     document.documentElement.lang = state.lang;
     document.title = t('doc.title');
+    // SEO / Open Graph / Twitter Card content follows the active language
+    const metaSet = (sel, val) => { const el = $(sel); if(el) el.setAttribute('content', val); };
+    metaSet('#metaDesc', t('doc.desc'));
+    metaSet('#ogTitle', t('og.title')); metaSet('#ogDescription', t('og.desc'));
+    metaSet('#twTitle', t('og.title')); metaSet('#twDescription', t('og.desc'));
     $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     $$('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
     $$('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
@@ -1836,7 +2420,7 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
   }
 
   /* ======================================================================
-     AUDIO SHIELD v0.2 — elements
+     AUDIO SHIELD — elements (v0.2 engine, v0.3 build)
      ====================================================================== */
   const elsA = {
     status: $('#engineStatus'), dropzone: $('#dropzone'), fileInput: $('#fileInput'),
@@ -1898,7 +2482,7 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     else if(state.audio.error) setAudioStatus(t('status.err'), 'err');
     else setAudioStatus(t('status.idle'));
   }
-  function refreshStatuses(){ refreshAudioStatus(); if(typeof refreshImageStatus === 'function') refreshImageStatus(); }
+  function refreshStatuses(){ refreshAudioStatus(); if(typeof refreshImageStatus === 'function') refreshImageStatus(); if(typeof refreshVideoStatus === 'function') refreshVideoStatus(); if(typeof refreshCompareStatus === 'function') refreshCompareStatus(); }
   I18N.ko['status.live'] = '실시간 듣는 중…'; I18N.en['status.live'] = 'Listening live…';
 
   /* ======================================================================
@@ -2978,6 +3562,12 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     if(isKo()) return `ELA ${m.ela} · 라플라시안 ${m.lap} · 엔트로피 ${m.ent}/8 · 클리핑 ${m.clip}% · 태그 ${n}개`;
     return `ELA ${m.ela} · Laplacian ${m.lap} · entropy ${m.ent}/8 · clipping ${m.clip}% · tags ${n}`;
   }
+  function videoSummaryText(en){
+    const m = en.metrics || {};
+    const n = Array.isArray(m.tags) ? m.tags.length : 0;
+    if(isKo()) return `ELA ${m.ela} · 라플라시안 ${m.lap} · 엔트로피 ${m.ent}/8 · 점프 ${m.jump}× · 정지 ${m.frozen}건`;
+    return `ELA ${m.ela} · Laplacian ${m.lap} · entropy ${m.ent}/8 · jump ${m.jump}× · frozen ${m.frozen}`;
+  }
   function formatHistTime(iso){
     const d = new Date(iso);
     if(isNaN(d.getTime())) return '';
@@ -2987,6 +3577,7 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
   function filteredHistory(){
     if(state.histFilter === 'audio') return state.history.filter(x => x.type === 'audio');
     if(state.histFilter === 'image') return state.history.filter(x => x.type === 'image');
+    if(state.histFilter === 'video') return state.history.filter(x => x.type === 'video');
     return state.history;
   }
   function renderHistory(){
@@ -2995,9 +3586,11 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     const all = state.history;
     const nAudio = all.filter(x => x.type === 'audio').length;
     const nImage = all.filter(x => x.type === 'image').length;
+    const nVideo = all.filter(x => x.type === 'video').length;
     $('#hfAll').textContent = String(all.length);
     $('#hfAudio').textContent = String(nAudio);
     $('#hfImage').textContent = String(nImage);
+    const hfV = $('#hfVideo'); if(hfV) hfV.textContent = String(nVideo);
     $('#histCount').textContent = t('hist.count', { n: all.length });
     $$('.hfilter').forEach(b => {
       const on = b.dataset.hfilter === state.histFilter;
@@ -3010,8 +3603,8 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
       return;
     }
     list.innerHTML = items.map(en => {
-      const typeLabel = en.type === 'audio' ? t('hist.type.audio') : t('hist.type.image');
-      const sum = en.type === 'audio' ? audioSummaryText(en) : imageSummaryText(en);
+      const typeLabel = en.type === 'audio' ? t('hist.type.audio') : (en.type === 'video' ? t('hist.type.video') : t('hist.type.image'));
+      const sum = en.type === 'audio' ? audioSummaryText(en) : (en.type === 'video' ? videoSummaryText(en) : imageSummaryText(en));
       return `<div class="hitem" data-id="${en.id}" data-type="${en.type}">
         <span class="htype ${en.type}">${typeLabel}</span>
         <div class="hmain">
@@ -3042,14 +3635,14 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     const res = state.audio.result; if(!res) return '';
     const r = res.report; const ko = isKo();
     const lines = [
-      ko ? '[FakeGuard v0.2 · Audio Shield 1차 판별 리포트]' : '[FakeGuard v0.2 · Audio Shield first-pass report]',
+      ko ? '[FakeGuard v0.3 · Audio Shield 1차 판별 리포트]' : '[FakeGuard v0.3 · Audio Shield first-pass report]',
       `${ko ? '위험도' : 'Risk'}: ${r.score}% (${r.gradeKo}) — ${r.title}`,
       `${ko ? '입력' : 'Input'}: ${res.meta.label || (ko ? '오디오' : 'audio')} · ${ko ? '분석 길이' : 'analyzed'}: ${fmt(res.dur,1)}${ko ? '초' : ' s'} · ${ko ? '프레임' : 'frames'} ${res.m.frames}`,
       '',
       ...r.evidence.map(e => `${e.idx}. ${e.name}: ${e.value} [${t('lv.' + e.level)}] — ${e.text}`),
       '',
-      ko ? '※ 브라우저 내 실제 음향 신호 연산 기반 1차 판별 결과이며 법적 증거가 아닙니다. 정식 클라우드 AI 판별 모델은 v0.3 예정입니다. 금전·개인정보 요청은 반드시 다른 경로로 재확인하세요.' : 'Note: first-pass result from real in-browser acoustic signal processing — not legal evidence. A formal cloud AI detection model is planned for v0.3. Re-confirm any money or personal-data request through another channel.',
-      '(FakeGuard v0.2 · Apex Core Industries)'
+      ko ? '※ 브라우저 내 실제 음향 신호 연산 기반 1차 판별 결과이며 법적 증거가 아닙니다. 클라우드 AI 딥러닝 모델 연동은 추후 예정입니다. 금전·개인정보 요청은 반드시 다른 경로로 재확인하세요.' : 'Note: first-pass result from real in-browser acoustic signal processing — not legal evidence. A cloud AI deep-learning model is planned. Re-confirm any money or personal-data request through another channel.',
+      '(FakeGuard v0.3 · Apex Core Industries)'
     ];
     return lines.join('\n');
   }
@@ -3057,14 +3650,14 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     const res = state.image.result; if(!res) return '';
     const r = res.report; const ko = isKo();
     const lines = [
-      ko ? '[FakeGuard v0.2 · Image Shield 1차 판별 리포트]' : '[FakeGuard v0.2 · Image Shield first-pass report]',
+      ko ? '[FakeGuard v0.3 · Image Shield 1차 판별 리포트]' : '[FakeGuard v0.3 · Image Shield first-pass report]',
       `${ko ? '위험도' : 'Risk'}: ${r.score}% (${r.gradeKo}) — ${r.title}`,
       `${ko ? '입력' : 'Input'}: ${res.meta.label || (ko ? '이미지' : 'image')} · ${ko ? '해상도' : 'resolution'}: ${res.m.origW}×${res.m.origH} · ${ko ? '분석' : 'working'}: ${res.m.w}×${res.m.h}`,
       '',
       ...r.evidence.map(e => `${e.idx}. ${e.name}: ${e.value} [${t('lv.' + e.level)}] — ${e.text}`),
       '',
-      ko ? '※ 브라우저 내 실제 픽셀 포렌식(ELA·라플라시안·메타데이터·RGB 분포) 기반 1차 판별 결과이며 법적 증거가 아닙니다. 정식 클라우드 AI 판별 모델은 v0.3 예정입니다. 결과는 참고용으로만 사용하세요.' : 'Note: first-pass result from real in-browser pixel forensics (ELA, Laplacian, metadata, RGB distribution) — not legal evidence. A formal cloud AI detection model is planned for v0.3. Use as reference only.',
-      '(FakeGuard v0.2 · Apex Core Industries)'
+      ko ? '※ 브라우저 내 실제 픽셀 포렌식(ELA·라플라시안·메타데이터·RGB 분포) 기반 1차 판별 결과이며 법적 증거가 아닙니다. 클라우드 AI 딥러닝 모델 연동은 추후 예정입니다. 결과는 참고용으로만 사용하세요.' : 'Note: first-pass result from real in-browser pixel forensics (ELA, Laplacian, metadata, RGB distribution) — not legal evidence. A cloud AI deep-learning model is planned. Use as reference only.',
+      '(FakeGuard v0.3 · Apex Core Industries)'
     ];
     return lines.join('\n');
   }
@@ -3144,7 +3737,7 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
   }
 
   /* ======================================================================
-     IMAGE SHIELD v0.2 — elements, procedural samples, pixel forensics
+     IMAGE SHIELD — elements, procedural samples, pixel forensics (v0.2 engine, v0.3 build)
      ====================================================================== */
   const elsI = {
     status: $('#imgEngineStatus'), dropzone: $('#imgDropzone'), fileInput: $('#imgFileInput'),
@@ -3336,8 +3929,9 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     }
     return h;
   }
-  function computeImageMetrics(srcData, reData, w, h, origW, origH, fileBytes, metaInfo, srcCanvas){
-    const d1 = srcData.data, d2 = reData.data, N = w * h;
+  /* Shared pixel forensics (ELA / Laplacian / RGB) — used by Image Shield and every Video Shield keyframe. */
+  function computePixelForensics(d1, d2, w, h){
+    const N = w * h;
     /* ---- 1. ELA ---- */
     const diff = new Float32Array(N);
     const histD = new Float64Array(256);
@@ -3404,23 +3998,30 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     const clipRisk = clamp((clipRatio - 0.02) / (0.12 - 0.02), 0, 1);
     const rgbRisk = clamp(0.7 * entRisk + 0.3 * clipRisk, 0, 1);
 
-    const risks = [elaRisk, noiseRisk, metaInfo.risk, rgbRisk];
+    const localRisk = clamp(0.40 * elaRisk + 0.35 * noiseRisk + 0.25 * rgbRisk, 0, 1);
+    return {
+      ela: { risk: elaRisk, mean: meanDiff, p50, p95, p99, hotFrac, hotThr, spread },
+      noise: { risk: noiseRisk, lapMean, blockCV, smoothRisk, nonuniformRisk },
+      rgb: { risk: rgbRisk, entropy, eR, eG, eB, clipRatio, entRisk, clipRisk },
+      hist: { r: hR, g: hG, b: hB },
+      diff, gray, localRisk
+    };
+  }
+
+  function computeImageMetrics(srcData, reData, w, h, origW, origH, fileBytes, metaInfo, srcCanvas){
+    const pf = computePixelForensics(srcData.data, reData.data, w, h);
+    const { ela, noise, rgb, hist, diff } = pf;
+    const risks = [ela.risk, noise.risk, metaInfo.risk, rgb.risk];
     const maxRisk = Math.max.apply(null, risks);
-    const raw = 100 * (IMG_WEIGHTS.ela*elaRisk + IMG_WEIGHTS.noise*noiseRisk + IMG_WEIGHTS.meta*metaInfo.risk + IMG_WEIGHTS.rgb*rgbRisk)
+    const raw = 100 * (IMG_WEIGHTS.ela*ela.risk + IMG_WEIGHTS.noise*noise.risk + IMG_WEIGHTS.meta*metaInfo.risk + IMG_WEIGHTS.rgb*rgb.risk)
               + (maxRisk >= 0.65 ? 10 : 0);
     const score = Math.round(clamp(raw, 0, 100));
     const grade = score < 35 ? 'safe' : (score < 65 ? 'warn' : 'danger');
-
     const elaHeat = buildElaHeat(diff, w, h);
-
     return {
       score, grade, w, h, origW, origH, fileBytes,
-      ela: { risk: elaRisk, mean: meanDiff, p50, p95, p99, hotFrac, hotThr, spread },
-      noise: { risk: noiseRisk, lapMean, blockCV, smoothRisk, nonuniformRisk },
-      meta: metaInfo,
-      rgb: { risk: rgbRisk, entropy, eR, eG, eB, clipRatio, entRisk, clipRisk },
-      hist: { r: hR, g: hG, b: hB },
-      diff, elaHeat, srcCanvas
+      ela, noise, meta: metaInfo, rgb, hist, diff, elaHeat, srcCanvas,
+      localRisk: pf.localRisk, gray: pf.gray
     };
   }
 
@@ -3727,15 +4328,22 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
 
   /* -------------------------------------------------------- mode switching */
   function setMode(mode){
-    state.mode = mode === 'image' ? 'image' : 'audio';
+    state.mode = ['audio', 'image', 'video', 'compare'].includes(mode) ? mode : 'audio';
     document.body.dataset.mode = state.mode;
-    const isAudio = state.mode === 'audio';
-    $('#tabAudio').setAttribute('aria-selected', String(isAudio));
-    $('#tabImage').setAttribute('aria-selected', String(!isAudio));
-    $('#audioAppPanel').classList.toggle('hidden', !isAudio);
-    $('#imageAppPanel').classList.toggle('hidden', isAudio);
-    if(isAudio){ if(state.audio.result) redrawAudioCharts(state.audio.reveal >= 1 ? 1 : state.audio.reveal); }
-    else { if(state.image.result) redrawImageCharts(); }
+    const panels = {
+      audio: ['#tabAudio', '#audioAppPanel'], image: ['#tabImage', '#imageAppPanel'],
+      video: ['#tabVideo', '#videoAppPanel'], compare: ['#tabCompare', '#compareAppPanel']
+    };
+    Object.keys(panels).forEach(k => {
+      const on = k === state.mode;
+      const tab = $(panels[k][0]), panel = $(panels[k][1]);
+      if(tab) tab.setAttribute('aria-selected', String(on));
+      if(panel) panel.classList.toggle('hidden', !on);
+    });
+    if(state.mode === 'audio' && state.audio.result) redrawAudioCharts(state.audio.reveal >= 1 ? 1 : state.audio.reveal);
+    if(state.mode === 'image' && state.image.result) redrawImageCharts();
+    if(state.mode === 'video' && state.video.result) redrawVideoCharts();
+    if(state.mode === 'compare' && typeof renderCompare === 'function') renderCompare();
   }
 
   /* ======================================================================
@@ -3764,11 +4372,15 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     // re-localize visible error boxes
     if(state.audio.error && state.audio.errorKey){ elsA.errorBox.textContent = t(state.audio.errorKey, state.audio.errorVars); }
     if(state.image.error && state.image.errorKey){ elsI.errorBox.textContent = t(state.image.errorKey); }
+    if(typeof elsV !== 'undefined' && state.video.error && state.video.errorKey){ elsV.errorBox.textContent = t(state.video.errorKey, state.video.errorVars); }
     // re-localize file meta lines
     if(state.audio.fm){ elsA.fmName.textContent = state.audio.fm.name; elsA.fmInfo.textContent = state.audio.fm.i18nKey ? state.audio.fm.prefix + t(state.audio.fm.i18nKey) : state.audio.fm.info; }
     if(state.image.fm){ elsI.fmName.textContent = state.image.fm.name; elsI.fmInfo.textContent = state.image.fm.i18nKey ? state.image.fm.prefix + t(state.image.fm.i18nKey) : state.image.fm.info; }
+    if(typeof elsV !== 'undefined' && state.video.fm){ elsV.fmName.textContent = state.video.fm.name; elsV.fmInfo.textContent = state.video.fm.i18nKey ? state.video.fm.prefix + t(state.video.fm.i18nKey) : state.video.fm.info; }
     if(state.audio.result) renderAudioResult(state.audio.result.m, state.audio.result.meta, { instant: true });
     if(state.image.result) renderImageResult(state.image.result.m, state.image.result.meta, { instant: true });
+    if(typeof renderVideoResult === 'function' && state.video.result) renderVideoResult(state.video.result.m, state.video.result.meta, { instant: true, keepSelected: true });
+    if(typeof renderCompare === 'function') renderCompare();
     renderHistory();
     renderLeadSuccess();
     // re-validate open form errors in the new language
@@ -3803,6 +4415,1227 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     });
     $$('.api-pane').forEach(p => p.classList.toggle('hidden', p.dataset.apiPane !== name));
   }
+
+  /* ======================================================================
+     v0.3 — VIDEO SHIELD (keyframe frame forensics + timeline)
+     ====================================================================== */
+  const elsV = {
+    status: $('#vidEngineStatus'), dropzone: $('#vidDropzone'), fileInput: $('#vidFileInput'),
+    sampleNatural: $('#vidSampleNatural'), sampleAi: $('#vidSampleAi'),
+    fileMeta: $('#vidFileMeta'), fmName: $('#vidFmName'), fmInfo: $('#vidFmInfo'), errorBox: $('#vidErrorBox'),
+    resultEmpty: $('#vidResultEmpty'), resultProcessing: $('#vidResultProcessing'), resultPanel: $('#vidResultPanel'),
+    scanTitle: $('#vidScanTitle'), scanSub: $('#vidScanSub'), progressBar: $('#vidProgressBar'), progressWrap: $('#vidProgressWrap'),
+    processSteps: $('#vidProcessSteps'), analysisMeta: $('#vidAnalysisMeta'), printMeta: $('#vidPrintMeta'),
+    gaugeArc: $('#vidGaugeArc'), gaugeNum: $('#vidGaugeNum'), gradeBadge: $('#vidGradeBadge'), verdictTitle: $('#vidVerdictTitle'),
+    verdictDesc: $('#vidVerdictDesc'), riskMarker: $('#vidRiskMarker'),
+    timelineCanvas: $('#vidTimelineCanvas'), timelineInfo: $('#vidTimelineInfo'), strip: $('#vidStrip'),
+    frameCanvas: $('#vidFrameCanvas'), elaCanvas: $('#vidElaCanvas'), selectedInfo: $('#vidSelectedInfo'),
+    metricsList: $('#vidMetricsList'), resetBtn: $('#vidResetBtn'), copyBtn: $('#vidCopyBtn'), jsonDlBtn: $('#vidJsonDlBtn'),
+    printBtn: $('#vidPrintBtn'), shareBtn: $('#vidShareCardBtn'),
+    cmpA: $('#vidCmpA'), cmpB: $('#vidCmpB'), panel: $('#videoAppPanel')
+  };
+  state.video.busy = false; state.video.error = false;
+
+  function setVideoStatus(text, cls){ elsV.status.textContent = text; elsV.status.className = 'app-status' + (cls ? ' ' + cls : ''); }
+  function clearVideoError(){ elsV.errorBox.classList.add('hidden'); elsV.errorBox.textContent = ''; state.video.error = false; state.video.errorKey = null; state.video.errorVars = null; }
+  function showVideoError(msg, key, vars){
+    elsV.errorBox.textContent = msg; elsV.errorBox.classList.remove('hidden'); state.video.error = true;
+    state.video.errorKey = key || null; state.video.errorVars = vars || null; refreshVideoStatus();
+  }
+  function setVideoBusy(b){ state.video.busy = b; elsV.sampleNatural.disabled = b; elsV.sampleAi.disabled = b; refreshVideoStatus(); }
+  function showVideoState(which){
+    elsV.resultEmpty.classList.toggle('hidden', which !== 'empty');
+    elsV.resultProcessing.classList.toggle('hidden', which !== 'processing');
+    elsV.resultPanel.classList.toggle('hidden', which !== 'result');
+  }
+  function setVideoProgress(processed, total){
+    const pct = clamp(Math.round(processed / Math.max(1, total) * 100), 0, 100);
+    elsV.progressBar.style.width = pct + '%';
+    elsV.progressWrap.setAttribute('aria-valuenow', String(pct));
+    const steps = elsV.processSteps.querySelectorAll('div');
+    let stage;
+    if(processed <= 0) stage = 0;
+    else if(processed >= total) stage = steps.length - 1;
+    else stage = Math.min(steps.length - 2, Math.floor((processed / total) * (steps.length - 1)));
+    steps.forEach((d, i) => { d.classList.toggle('done', i < stage); d.classList.toggle('now', i === stage); });
+  }
+  function showVideoFileMeta(name, info, i18nKey, prefix){
+    if(!name){ elsV.fileMeta.classList.add('hidden'); state.video.fm = null; return; }
+    state.video.fm = { name, info: info || '', i18nKey: i18nKey || null, prefix: prefix || '' };
+    elsV.fmName.textContent = name; elsV.fmInfo.textContent = i18nKey ? (prefix || '') + t(i18nKey) : (info || '');
+    elsV.fileMeta.classList.remove('hidden');
+  }
+  function refreshVideoStatus(){
+    if(state.video.busy){ setVideoStatus(t('status.busy'), 'busy'); return; }
+    const res = state.video.result;
+    if(res){ const g = res.m.grade; setVideoStatus(t('status.done') + ' · ' + t('grade.' + g), g === 'safe' ? 'ok' : 'busy'); }
+    else if(state.video.error) setVideoStatus(t('status.err'), 'err');
+    else setVideoStatus(t('status.idle'));
+  }
+
+  /* ---- Built-in demo frame sequences (deterministic procedural canvas frames) ---- */
+  function drawNaturalVideoFrame(ctx, W, H, t, frameIdx){
+    const pan = t * 34;
+    const horizon = Math.round(H * 0.60);
+    const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, '#0c1c36'); sky.addColorStop(0.55, '#22507f'); sky.addColorStop(0.86, '#c47a4d'); sky.addColorStop(1, '#eea25f');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horizon);
+    const sx = W * (0.22 + 0.48 * t), sy = horizon - 16 - 22 * Math.sin(t * Math.PI);
+    const sun = ctx.createRadialGradient(sx, sy, 3, sx, sy, 120);
+    sun.addColorStop(0, 'rgba(255,228,172,.95)'); sun.addColorStop(0.3, 'rgba(255,170,95,.45)'); sun.addColorStop(1, 'rgba(255,150,80,0)');
+    ctx.fillStyle = sun; ctx.fillRect(0, 0, W, horizon);
+    for(let i=0; i<7; i++){
+      const cx = ((i * 97 + t * (40 + i * 9)) % (W + 140)) - 70;
+      const cy = 18 + (i * 23) % 70;
+      const rx = 34 + (i % 3) * 16, ry = 7 + (i % 2) * 3;
+      ctx.fillStyle = `rgba(${205 + (i % 4) * 8},${180 + (i % 3) * 12},${165 + (i % 5) * 9},${0.08 + (i % 3) * 0.03})`;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0.1, 0, Math.PI * 2); ctx.fill();
+    }
+    for(let layer=0; layer<3; layer++){
+      const base = horizon - 42 + layer * 26;
+      ctx.beginPath(); ctx.moveTo(0, horizon);
+      for(let x=0; x<=W; x+=4){
+        const wx = x + pan * (0.3 + layer * 0.25);
+        const y = base + Math.sin(wx * 0.018 + layer * 1.7) * (16 - layer * 3) + Math.sin(wx * 0.047 + layer) * (6 - layer);
+        if(x === 0) ctx.lineTo(0, y); else ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, horizon); ctx.closePath();
+      const shade = 22 + layer * 18;
+      ctx.fillStyle = `rgb(${shade},${shade + 20},${shade + 46})`; ctx.fill();
+    }
+    const lake = ctx.createLinearGradient(0, horizon, 0, H);
+    lake.addColorStop(0, '#1b3e62'); lake.addColorStop(0.5, '#143254'); lake.addColorStop(1, '#0c2540');
+    ctx.fillStyle = lake; ctx.fillRect(0, horizon, W, H - horizon);
+    for(let i=0; i<46; i++){
+      const ry = horizon + 4 + ((i * 37) % (H - horizon - 8));
+      const rx = ((i * 83 + pan * (1.4 + (i % 5) * 0.25)) % (W + 80)) - 40;
+      const len = 16 + (i % 7) * 12;
+      ctx.fillStyle = `rgba(${180 + (i % 5) * 12},${195 + (i % 4) * 10},${215 + (i % 3) * 8},${0.05 + (i % 4) * 0.02})`;
+      ctx.fillRect(rx, ry, len, 1 + (i % 2));
+    }
+    const bx = W * (0.14 + 0.62 * t), by = horizon + (H - horizon) * 0.42;
+    ctx.fillStyle = 'rgba(10,18,30,.82)';
+    ctx.beginPath(); ctx.moveTo(bx - 26, by); ctx.lineTo(bx + 26, by); ctx.lineTo(bx + 16, by + 8); ctx.lineTo(bx - 16, by + 8); ctx.closePath(); ctx.fill();
+    ctx.fillRect(bx - 2, by - 26, 2.5, 26);
+    ctx.beginPath(); ctx.moveTo(bx + 1, by - 25); ctx.lineTo(bx + 17, by - 5); ctx.lineTo(bx + 1, by - 5); ctx.closePath(); ctx.fill();
+    for(let i=0; i<140; i++){
+      const gx = ((i * 61 + pan * 1.8) % (W + 20)) - 10;
+      const gy = horizon + (H - horizon) * (0.55 + ((i * 13) % 45) / 100);
+      const gh = 6 + (i % 5) * 4;
+      ctx.strokeStyle = `rgba(${40 + (i % 4) * 12},${92 + (i % 5) * 14},${52 + (i % 3) * 12},${0.34 + (i % 3) * 0.1})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + Math.sin(t * 6 + i) * 2, gy - gh); ctx.stroke();
+    }
+    const gx2 = W * (0.5 + 0.35 * Math.sin(t * 4.1 + 0.6)), gy2 = H * (0.3 + 0.12 * Math.cos(t * 3.2));
+    const glow = ctx.createRadialGradient(gx2, gy2, 2, gx2, gy2, 46);
+    glow.addColorStop(0, 'rgba(255,236,190,.35)'); glow.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.fillStyle = glow; ctx.fillRect(gx2 - 60, gy2 - 60, 120, 120);
+    // per-frame sensor-like grain (deterministic for each frame, changes every frame)
+    const rnd = mulberry32(9000 + frameIdx * 7919);
+    const img = ctx.getImageData(0, 0, W, H);
+    const d = img.data;
+    for(let p=0; p<d.length; p+=4){
+      const n = (rnd() + rnd() + rnd() - 1.5) * 8.5;
+      const fine = (rnd() - 0.5) * 5;
+      const g = n + fine;
+      d[p] = clamp(d[p] + g, 0, 255);
+      d[p+1] = clamp(d[p+1] + g, 0, 255);
+      d[p+2] = clamp(d[p+2] + g * 0.9, 0, 255);
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  function drawFlatGradientFrame(ctx, W, H, shift, altHue){
+    const img = ctx.createImageData(W, H);
+    const d = img.data;
+    for(let y=0; y<H; y++) for(let x=0; x<W; x++){
+      const tt = ((x / (W - 1)) + (y / (H - 1))) / 2;
+      const o = (y * W + x) * 4;
+      // deliberately smooth, noise-free synthetic gradient with a narrow colour range
+      d[o]   = Math.round((altHue ? 52 : 26) + 8 * tt + shift);
+      d[o+1] = Math.round((altHue ? 40 : 50) + 10 * tt);
+      d[o+2] = Math.round((altHue ? 64 : 92) + 14 * tt);
+      d[o+3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  function drawPhotoLikeFrame(ctx, W, H, seedIdx){
+    const rnd = mulberry32(4200 + seedIdx * 131);
+    const img = ctx.createImageData(W, H);
+    const d = img.data;
+    for(let y=0; y<H; y++) for(let x=0; x<W; x++){
+      const o = (y * W + x) * 4;
+      const tt = x / (W - 1), uu = y / (H - 1);
+      const base = 70 + 120 * tt + 40 * Math.sin(uu * 6 + tt * 4);
+      const g = (rnd() + rnd() + rnd() - 1.5) * 22;
+      d[o] = clamp(base + 60 + g, 0, 255);
+      d[o+1] = clamp(base * 0.8 + 30 + g, 0, 255);
+      d[o+2] = clamp(base * 0.55 + 20 + g * 0.9, 0, 255);
+      d[o+3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  function drawSplicedVideoFrame(ctx, W, H, t, frameIdx){
+    const F = frameIdx;
+    if(F === 5 || F === 10 || F === 11){ drawPhotoLikeFrame(ctx, W, H, 10); return; }   // #11 = frozen duplicate of #10
+    if(F <= 4){ drawFlatGradientFrame(ctx, W, H, 0, false); return; }                    // 5 identical flat frames
+    if(F >= 6 && F <= 8){ drawFlatGradientFrame(ctx, W, H, 0, false); return; }          // abrupt cut back + frozen duplicates
+    if(F === 9){ drawFlatGradientFrame(ctx, W, H, 6, true); return; }                    // different flat gradient
+    drawFlatGradientFrame(ctx, W, H, 0, false);
+  }
+  function buildVideoDemoFrames(kind){
+    const W = 400, H = 225, N = VID_DEMO_FRAMES, dur = 4.0;
+    const frames = [];
+    for(let i=0; i<N; i++){
+      const t = i / (N - 1);
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      if(kind === 'ai') drawSplicedVideoFrame(ctx, W, H, t, i); else drawNaturalVideoFrame(ctx, W, H, t, i);
+      const data = ctx.getImageData(0, 0, W, H);
+      frames.push({ canvas: c, data, t: round(t * dur, 2) });
+    }
+    return { frames, dur, w: W, h: H };
+  }
+
+  /* ---- Real video decode: seek + capture evenly spaced keyframes ---- */
+  function seekVideo(video, t){
+    return new Promise((resolve) => {
+      if(!video) return resolve(false);
+      let done = false;
+      const finish = (ok) => { if(done) return; done = true; video.removeEventListener('seeked', onSeek); clearTimeout(timer); resolve(ok); };
+      const onSeek = () => finish(true);
+      const timer = setTimeout(() => finish(false), 3000);
+      video.addEventListener('seeked', onSeek);
+      try { video.currentTime = Math.max(0, t); } catch(e){ finish(false); }
+    });
+  }
+  async function extractVideoFrames(video, duration, onProgress, isCancelled){
+    const n = clamp(8 + Math.floor(duration / 2), 8, 12);
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if(!vw || !vh) throw new Error('dims');
+    const scale = Math.min(1, VID_MAX_SIDE / Math.max(vw, vh));
+    const w = Math.max(2, Math.round(vw * scale)), h = Math.max(2, Math.round(vh * scale));
+    const frames = [];
+    for(let i=0; i<n; i++){
+      if(isCancelled && isCancelled()) return null;
+      const ts = duration * (0.04 + 0.92 * (i / (n - 1)));
+      const target = Math.min(Math.max(0.01, ts), Math.max(0.01, duration - 0.04));
+      await seekVideo(video, target);
+      await new Promise(r => setTimeout(r, 24));
+      if(isCancelled && isCancelled()) return null;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(video, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h);
+      frames.push({ canvas: c, data, t: target });
+      if(onProgress) onProgress(i + 1, n);
+    }
+    return { frames, w, h, vw, vh, n };
+  }
+
+  /* ---- Frame forensics: per-frame ELA / Laplacian / RGB + inter-frame change ---- */
+  async function analyzeVideoFrames(frames, onProgress, isCancelled){
+    const n = frames.length;
+    if(!n) throw new Error('noframes');
+    const w = frames[0].canvas.width, h = frames[0].canvas.height;
+    const out = [];
+    for(let i=0; i<n; i++){
+      if(isCancelled && isCancelled()) return null;
+      const c = frames[i].canvas;
+      const srcData = frames[i].data || c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
+      const jpegBlob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/jpeg', 0.85));
+      const bmp = await createImageBitmap(jpegBlob);
+      const rc = document.createElement('canvas'); rc.width = w; rc.height = h;
+      const rctx = rc.getContext('2d', { willReadFrequently: true });
+      rctx.fillStyle = '#ffffff'; rctx.fillRect(0, 0, w, h);
+      rctx.drawImage(bmp, 0, 0, w, h);
+      if(bmp.close) bmp.close();
+      const reData = rctx.getImageData(0, 0, w, h);
+      if(isCancelled && isCancelled()) return null;
+      const pf = computePixelForensics(srcData.data, reData.data, w, h);
+      const elaHeat = buildElaHeat(pf.diff, w, h);
+      out.push({ canvas: c, t: frames[i].t, pf, elaHeat, localRisk: pf.localRisk });
+      if(onProgress) onProgress(i + 1, n);
+    }
+
+    // inter-frame change (% of full gray range) between consecutive keyframes
+    const deltas = [];
+    for(let i=1; i<n; i++){
+      const g1 = out[i-1].pf.gray, g2 = out[i].pf.gray;
+      let s = 0;
+      for(let k=0; k<g1.length; k++) s += Math.abs(g1[k] - g2[k]);
+      deltas.push((s / Math.max(1, g1.length)) / 255 * 100);
+    }
+    const dMed = deltas.length ? median(deltas) : 0;
+    const dMax = deltas.length ? Math.max.apply(null, deltas) : 0;
+    const dMin = deltas.length ? Math.min.apply(null, deltas) : 0;
+    const jumpRatio = dMax / Math.max(dMed, 0.35);
+    const jumpRisk = clamp((jumpRatio - 2.0) / 3.0, 0, 1);
+    const frozenThr = 0.25;
+    const frozenCount = deltas.filter(d => d < frozenThr).length;
+    const frozenFrac = frozenCount / Math.max(1, deltas.length);
+    const flatRisk = clamp(0.6 * clamp((0.35 - dMed) / 0.35, 0, 1) + 0.4 * clamp((frozenFrac - 0.35) / 0.5, 0, 1), 0, 1);
+    const temporalRisk = clamp(0.55 * jumpRisk + 0.45 * flatRisk, 0, 1);
+
+    const locals = out.map(o => o.localRisk);
+    const lMean = mean(locals), lStd = std(locals), lMax = Math.max.apply(null, locals), lMin = Math.min.apply(null, locals);
+    const mixRisk = clamp(0.6 * clamp((lStd - 0.05) / 0.20, 0, 1) + 0.4 * clamp((lMax - lMin - 0.25) / 0.45, 0, 1), 0, 1);
+
+    const elaMeanRisk = mean(out.map(o => o.pf.ela.risk));
+    const elaAvg = mean(out.map(o => o.pf.ela.mean));
+    const elaMax = Math.max.apply(null, out.map(o => o.pf.ela.mean));
+    const elaHotMax = Math.max.apply(null, out.map(o => o.pf.ela.hotFrac));
+    const noiseMeanRisk = mean(out.map(o => o.pf.noise.risk));
+    const lapAvg = mean(out.map(o => o.pf.noise.lapMean));
+    const blockCvAvg = mean(out.map(o => o.pf.noise.blockCV));
+    const rgbMeanRisk = mean(out.map(o => o.pf.rgb.risk));
+    const entAvg = mean(out.map(o => o.pf.rgb.entropy));
+    const clipAvg = mean(out.map(o => o.pf.rgb.clipRatio));
+
+    const risks = [elaMeanRisk, noiseMeanRisk, rgbMeanRisk, temporalRisk, mixRisk];
+    const maxRisk = Math.max.apply(null, risks);
+    const raw = 100 * (VID_WEIGHTS.ela * elaMeanRisk + VID_WEIGHTS.noise * noiseMeanRisk + VID_WEIGHTS.rgb * rgbMeanRisk
+             + VID_WEIGHTS.temporal * temporalRisk + VID_WEIGHTS.mix * mixRisk) + (maxRisk >= 0.65 ? 15 : 0);
+    const score = Math.round(clamp(raw, 0, 100));
+    const grade = score < 35 ? 'safe' : (score < 65 ? 'warn' : 'danger');
+
+    function jumpFactorAt(i){
+      if(!deltas.length) return 0;
+      const d = i === 0 ? deltas[0] : deltas[i - 1];
+      return clamp((d / Math.max(dMed, 0.35) - 2.0) / 3.0, 0, 1);
+    }
+    const frameRisks = out.map((o, i) => Math.round(clamp(100 * (0.46 * o.localRisk + 0.28 * temporalRisk + 0.26 * jumpFactorAt(i)), 0, 100)));
+    let topIdx = 0;
+    for(let i=1; i<n; i++) if(frameRisks[i] > frameRisks[topIdx]) topIdx = i;
+
+    return {
+      score, grade, w, h, frames: out, frameRisks, topIdx,
+      frameCount: n, keyframes: n,
+      ela: { risk: elaMeanRisk, avg: elaAvg, max: elaMax, hotMax: elaHotMax },
+      noise: { risk: noiseMeanRisk, lapAvg, blockCvAvg },
+      rgb: { risk: rgbMeanRisk, entropyAvg: entAvg, clipAvg },
+      temporal: { risk: temporalRisk, dMed, dMax, dMin, jumpRatio, jumpRisk, frozenCount, frozenFrac, flatRisk, deltas },
+      mix: { risk: mixRisk, lMean, lStd, lMax, lMin }
+    };
+  }
+
+  /* ---- Video report ---- */
+  function buildVideoReport(m, meta){
+    const ko = isKo();
+    const ev = [];
+    const tdelta = m.temporal;
+    const deltaN = tdelta.deltas.length;
+    // 01 frame ELA
+    {
+      const e = m.ela, lv = levelOf(e.risk);
+      const value = ko ? `평균 ELA ${fmt(e.avg,2)} · 최대 ${fmt(e.max,2)} · 핫스팟 최대 ${fmt(e.hotMax*100,1)}%` : `mean ELA ${fmt(e.avg,2)} · max ${fmt(e.max,2)} · hot spot max ${fmt(e.hotMax*100,1)}%`;
+      let text;
+      if(ko){
+        if(lv === 'low') text = `프레임별 재압축 편차가 고르게 낮습니다(평균 ${fmt(e.avg,2)}, 최대 ${fmt(e.max,2)}). 얼굴·물체를 부분 합성한 프레임에서 보이는 국소 편차 핫스팟이 눈에 띄지 않습니다.`;
+        else if(lv === 'mid') text = `일부 키프레임에서 재압축 편차가 다르게 나타납니다(평균 ${fmt(e.avg,2)}, 최대 ${fmt(e.max,2)}, 핫스팟 최대 ${fmt(e.hotMax*100,1)}%). 프레임 일부 영역 편집·합성 가능성을 열어 두고 가장 의심스러운 프레임의 ELA 히트맵을 확인하세요.`;
+        else text = `여러 키프레임에서 재압축 편차 핫스팟이 크게 나타납니다(평균 ${fmt(e.avg,2)}, 최대 ${fmt(e.max,2)}, 핫스팟 최대 ${fmt(e.hotMax*100,1)}%). 서로 다른 압축 이력을 가진 영역을 합성했거나 프레임을 편집했을 가능성이 높습니다.`;
+      } else {
+        if(lv === 'low') text = `Recompression error is evenly low across keyframes (mean ${fmt(e.avg,2)}, max ${fmt(e.max,2)}). No local error hot spots that suggest partially pasted faces or objects stand out.`;
+        else if(lv === 'mid') text = `Recompression error differs in some keyframes (mean ${fmt(e.avg,2)}, max ${fmt(e.max,2)}, hot spot max ${fmt(e.hotMax*100,1)}%). Partial frame editing or compositing is possible — check the ELA heatmap of the most suspicious frames.`;
+        else text = `Large recompression hot spots appear in several keyframes (mean ${fmt(e.avg,2)}, max ${fmt(e.max,2)}, hot spot max ${fmt(e.hotMax*100,1)}%). Regions with different compression histories were likely spliced, or frames were edited.`;
+      }
+      ev.push({ key:'vela', idx:'01', name:t('mv.ela'), value, level:lv, risk:e.risk, text, limited:false });
+    }
+    // 02 Laplacian noise
+    {
+      const n = m.noise, lv = levelOf(n.risk);
+      const value = ko ? `라플라시안 평균 ${fmt(n.lapAvg,2)} · 블록 변동계수 ${fmt(n.blockCvAvg,2)}` : `Laplacian mean ${fmt(n.lapAvg,2)} · block CV ${fmt(n.blockCvAvg,2)}`;
+      let text;
+      if(ko){
+        if(lv === 'low') text = `키프레임 전반에 자연스러운 미세 질감·센서 노이즈가 살아 있습니다(라플라시안 평균 ${fmt(n.lapAvg,2)}). 실제 카메라로 찍은 영상에서 기대되는 형태입니다.`;
+        else if(lv === 'mid') text = `프레임 미세 노이즈가 다소 적거나 영역별 차이가 있습니다(라플라시안 평균 ${fmt(n.lapAvg,2)}, 블록 변동계수 ${fmt(n.blockCvAvg,2)}). 영상 압축·노이즈 제거·부분 편집의 영향일 수 있습니다.`;
+        else text = `프레임이 지나치게 매끄럽거나 영역별 편차가 큽니다(라플라시안 평균 ${fmt(n.lapAvg,2)}, 블록 변동계수 ${fmt(n.blockCvAvg,2)}). 합성·생성 영상이나 과도한 노이즈 제거·재인코딩에서 흔한 패턴입니다.`;
+      } else {
+        if(lv === 'low') text = `Natural fine texture and sensor-like noise are alive across keyframes (Laplacian mean ${fmt(n.lapAvg,2)}) — what real camera footage usually shows.`;
+        else if(lv === 'mid') text = `Fine noise is low or uneven between regions (Laplacian mean ${fmt(n.lapAvg,2)}, block CV ${fmt(n.blockCvAvg,2)}). Video compression, denoising or partial editing may explain it.`;
+        else text = `Frames are unusually smooth or strongly uneven by region (Laplacian mean ${fmt(n.lapAvg,2)}, block CV ${fmt(n.blockCvAvg,2)}) — common in synthetic or generated video, heavy denoising or re-encoding.`;
+      }
+      ev.push({ key:'vnoise', idx:'02', name:t('mv.noise'), value, level:lv, risk:n.risk, text, limited:false });
+    }
+    // 03 RGB entropy / clipping
+    {
+      const c = m.rgb, lv = levelOf(c.risk);
+      const value = ko ? `엔트로피 ${fmt(c.entropyAvg,2)}/8 bits · 클리핑 ${fmt(c.clipAvg*100,1)}%` : `entropy ${fmt(c.entropyAvg,2)}/8 bits · clipping ${fmt(c.clipAvg*100,1)}%`;
+      let text;
+      if(ko){
+        if(lv === 'low') text = `프레임 색 분포가 풍부하고(엔트로피 ${fmt(c.entropyAvg,2)} bits) 클리핑도 ${fmt(c.clipAvg*100,1)}%로 자연스러운 범위입니다.`;
+        else if(lv === 'mid') text = `색 분포 엔트로피가 ${fmt(c.entropyAvg,2)} bits이거나 클리핑이 ${fmt(c.clipAvg*100,1)}%로 다소 치우쳐 있습니다. 단순 그래픽·보정·합성의 영향일 수 있습니다.`;
+        else text = `프레임 색 분포가 매우 단순하거나 과도하게 포화되어 있습니다(엔트로피 ${fmt(c.entropyAvg,2)} bits, 클리핑 ${fmt(c.clipAvg*100,1)}%). 평면 그래픽·생성 영상에서 흔한 특징입니다.`;
+      } else {
+        if(lv === 'low') text = `Frame colour distribution is rich (entropy ${fmt(c.entropyAvg,2)} bits) and clipping is a natural ${fmt(c.clipAvg*100,1)}%.`;
+        else if(lv === 'mid') text = `Colour entropy is ${fmt(c.entropyAvg,2)} bits or clipping is a rather skewed ${fmt(c.clipAvg*100,1)}%. Simple graphics, heavy grading or compositing may explain it.`;
+        else text = `Frame colour distribution is very simple or heavily saturated (entropy ${fmt(c.entropyAvg,2)} bits, clipping ${fmt(c.clipAvg*100,1)}%) — common in flat graphics and generated video.`;
+      }
+      ev.push({ key:'vrgb', idx:'03', name:t('mv.rgb'), value, level:lv, risk:c.risk, text, limited:false });
+    }
+    // 04 inter-frame change consistency
+    {
+      const t2 = m.temporal, lv = levelOf(t2.risk);
+      const value = ko ? `중앙 변화 ${fmt(t2.dMed,2)}% · 최대/중앙 ${fmt(t2.jumpRatio,1)}× · 정지 ${t2.frozenCount}/${deltaN}` : `median change ${fmt(t2.dMed,2)}% · max/median ${fmt(t2.jumpRatio,1)}× · frozen ${t2.frozenCount}/${deltaN}`;
+      let text;
+      if(ko){
+        if(lv === 'low') text = `연속된 키프레임 사이 변화량이 자연스럽게 이어집니다(중앙 ${fmt(t2.dMed,2)}%, 최대/중앙 ${fmt(t2.jumpRatio,1)}×). 갑작스러운 장면 점프나 멈춘 프레임이 없습니다.`;
+        else if(lv === 'mid') text = `프레임 사이 변화량이 다소 들쭉날쭉합니다(최대/중앙 ${fmt(t2.jumpRatio,1)}×, 정지 ${t2.frozenCount}건). 장면 전환·편집 컷일 수도 있으니 타임라인의 튀는 지점을 확인하세요.`;
+        else text = `프레임 사이 변화량이 비정상적으로 튀거나 멈춰 있습니다(최대/중앙 ${fmt(t2.jumpRatio,1)}×, 정지 ${t2.frozenCount}건). 프레임 점프·복제·정지 화면 혼합 같은 인위적 편집 신호입니다.`;
+      } else {
+        if(lv === 'low') text = `Change between consecutive keyframes flows naturally (median ${fmt(t2.dMed,2)}%, max/median ${fmt(t2.jumpRatio,1)}×). No abrupt scene jumps or frozen frames.`;
+        else if(lv === 'mid') text = `Frame-to-frame change is somewhat uneven (max/median ${fmt(t2.jumpRatio,1)}×, ${t2.frozenCount} frozen). It could be a scene cut or edit — check the spikes on the timeline.`;
+        else text = `Frame-to-frame change spikes or freezes unnaturally (max/median ${fmt(t2.jumpRatio,1)}×, ${t2.frozenCount} frozen). This signals artificial editing such as frame jumps, duplicates or mixed still frames.`;
+      }
+      ev.push({ key:'vtemporal', idx:'04', name:t('mv.temporal'), value, level:lv, risk:t2.risk, text, limited:false });
+    }
+    // 05 frame-to-frame risk inconsistency
+    {
+      const x = m.mix, lv = levelOf(x.risk);
+      const range = (x.lMax - x.lMin) * 100;
+      const value = ko ? `프레임 위험 σ ${fmt(x.lStd*100,1)}%p · 범위 ${fmt(range,1)}%p` : `frame risk σ ${fmt(x.lStd*100,1)} pp · range ${fmt(range,1)} pp`;
+      let text;
+      if(ko){
+        if(lv === 'low') text = `키프레임별 위험도가 고르게 유지됩니다(표준편차 ${fmt(x.lStd*100,1)}%p). 특정 구간만 유독 다른 처리 흔적이 보이지 않습니다.`;
+        else if(lv === 'mid') text = `일부 키프레임만 위험도가 다릅니다(범위 ${fmt(range,1)}%p). 장면 전환 구간일 수 있으니 타임라인과 의심 프레임을 확인하세요.`;
+        else text = `프레임별 위험도가 크게 갈립니다(범위 ${fmt(range,1)}%p). 일부 구간만 합성·편집되고 나머지는 원본인 '혼합 영상' 가능성이 있습니다.`;
+      } else {
+        if(lv === 'low') text = `Risk stays even across keyframes (standard deviation ${fmt(x.lStd*100,1)} pp). No segment shows a uniquely different processing trace.`;
+        else if(lv === 'mid') text = `Only some keyframes differ in risk (range ${fmt(range,1)} pp). It may be a scene transition — check the timeline and suspicious frames.`;
+        else text = `Per-frame risk diverges sharply (range ${fmt(range,1)} pp). Part of the clip may be synthesized or edited while the rest is original — a mixed video.`;
+      }
+      ev.push({ key:'vmix', idx:'05', name:t('mv.mix'), value, level:lv, risk:x.risk, text, limited:false });
+    }
+
+    let title, desc, gradeKo;
+    if(m.grade === 'safe'){
+      gradeKo = t('grade.safe');
+      title = ko ? '뚜렷한 프레임 합성·편집 신호가 발견되지 않았습니다' : 'No clear frame synthesis or editing signals found';
+      desc = ko ? '프레임 포렌식 5가지 지표가 모두 자연스러운 범위 안에 있습니다. 다만 1차 판별은 참고용이며, 이 결과만으로 진위를 단정하지 말고 원본 출처를 확인하세요.' : 'All five frame-forensic metrics fall in a natural range. Still, this first-pass result is reference only — do not judge authenticity from it alone; confirm the original source.';
+    } else if(m.grade === 'warn'){
+      gradeKo = t('grade.warn');
+      title = ko ? '일부 프레임에서 합성·편집 의심 신호가 있습니다' : 'Some frames show suspected synthesis or editing signals';
+      desc = ko ? '몇몇 키프레임이 합성·편집 영상에서 자주 보이는 패턴과 겹칩니다. 타임라인의 튀는 지점과 가장 의심스러운 프레임의 ELA 히트맵을 확인하고, 원본 영상과 출처를 대조하세요.' : 'Several keyframes overlap with patterns common in synthetic or edited video. Check the spikes on the timeline and the ELA heatmap of the most suspicious frames, and verify the original clip and its source.';
+    } else {
+      gradeKo = t('grade.danger');
+      title = ko ? '프레임 합성·편집 신호가 뚜렷합니다' : 'Strong frame synthesis or editing signals';
+      desc = ko ? '여러 지표가 프레임 편집·합성·재생성 영상에서 흔히 나타나는 패턴과 일치합니다. 이 영상만 믿고 송금·신원 확인·계약 증빙에 쓰지 말고 반드시 원본과 공식 경로로 재확인하세요.' : 'Multiple metrics match patterns common in frame-edited, synthesized or re-generated video. Do not rely on this clip for money, identity or contract evidence — re-verify through the original and an official channel.';
+    }
+    return { score:m.score, grade:m.grade, gradeKo, title, desc, evidence:ev, meta: meta || {} };
+  }
+
+  /* ---- Video charts ---- */
+  function drawVideoTimeline(canvas, res){
+    const { ctx, w, h } = setupCanvas(canvas);
+    ctx.fillStyle = 'rgba(4,8,16,.92)'; ctx.fillRect(0, 0, w, h);
+    if(!res || !res.m){
+      ctx.fillStyle = 'rgba(120,150,190,.25)'; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('—', w / 2, h / 2); return;
+    }
+    const m = res.m, risks = m.frameRisks, n = risks.length, deltas = m.temporal.deltas;
+    const padL = 38, padR = 16, padT = 14, padB = 42;
+    const cw = w - padL - padR, ch = h - padT - padB;
+    const xOf = (i) => padL + (n === 1 ? cw / 2 : (i / (n - 1)) * cw);
+    const yOf = (v) => padT + (1 - clamp(v, 0, 100) / 100) * ch;
+    ctx.fillStyle = 'rgba(47,227,161,.06)'; ctx.fillRect(padL, yOf(35), cw, yOf(0) - yOf(35));
+    ctx.fillStyle = 'rgba(255,181,71,.06)'; ctx.fillRect(padL, yOf(65), cw, yOf(35) - yOf(65));
+    ctx.fillStyle = 'rgba(255,77,109,.06)'; ctx.fillRect(padL, yOf(100), cw, yOf(65) - yOf(100));
+    ctx.strokeStyle = 'rgba(130,170,230,.10)'; ctx.lineWidth = 1;
+    ctx.fillStyle = '#63758f'; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    [0, 35, 65, 100].forEach(v => { const y = Math.round(yOf(v)) + 0.5; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke(); ctx.fillText(v + '%', padL - 6, y); });
+    const dMax = Math.max.apply(null, deltas.concat([0.001]));
+    const bw = Math.max(2, Math.min(14, cw / (n * 1.8)));
+    for(let i=1; i<n; i++){
+      const dh = clamp(deltas[i-1] / dMax, 0, 1) * ch * 0.34;
+      ctx.fillStyle = 'rgba(126,234,255,.20)';
+      ctx.fillRect(xOf(i) - bw / 2, padT + ch - dh, bw, dh);
+    }
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + ch);
+    grad.addColorStop(0, 'rgba(255,77,109,.20)'); grad.addColorStop(0.55, 'rgba(255,181,71,.12)'); grad.addColorStop(1, 'rgba(57,213,255,.05)');
+    ctx.beginPath(); ctx.moveTo(xOf(0), padT + ch);
+    for(let i=0; i<n; i++) ctx.lineTo(xOf(i), yOf(risks[i]));
+    ctx.lineTo(xOf(n - 1), padT + ch); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+    ctx.beginPath();
+    for(let i=0; i<n; i++){ const x = xOf(i), y = yOf(risks[i]); if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.strokeStyle = '#7eeaff'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(57,213,255,.7)'; ctx.shadowBlur = 7; ctx.stroke(); ctx.shadowBlur = 0;
+    for(let i=0; i<n; i++){
+      const v = risks[i], g = v < 35 ? 'safe' : (v < 65 ? 'warn' : 'danger');
+      const x = xOf(i), y = yOf(v);
+      ctx.beginPath(); ctx.arc(x, y, i === m.topIdx ? 5 : 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS[g]; ctx.fill();
+      ctx.strokeStyle = 'rgba(4,10,20,.9)'; ctx.lineWidth = 1.4; ctx.stroke();
+      if(i === m.topIdx){
+        ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,77,109,.75)'; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.fillStyle = '#ffd0d9'; ctx.font = 'bold 10px ui-monospace, monospace'; ctx.textAlign = x > w * 0.8 ? 'right' : 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText('TOP ' + v + '%', x + (x > w * 0.8 ? -10 : 10), y - 6);
+      }
+    }
+    const dur = res.meta && res.meta.origDur ? res.meta.origDur : 0;
+    ctx.fillStyle = '#63758f'; ctx.font = '10px ui-monospace, monospace'; ctx.textBaseline = 'top';
+    if(dur > 0){
+      ctx.textAlign = 'left'; ctx.fillText('0.0s', padL, padT + ch + 8);
+      ctx.textAlign = 'right'; ctx.fillText(fmt(dur, 1) + 's', w - padR, padT + ch + 8);
+    }
+    ctx.textAlign = 'center';
+    ctx.fillText(isKo() ? '프레임 #0 → #' + (n - 1) + ' · 막대 = 프레임 간 변화량' : 'frame #0 → #' + (n - 1) + ' · bars = inter-frame change', padL + cw / 2, padT + ch + 22);
+  }
+  function drawContain(ctx, src, x, y, w, h){
+    if(!src || !src.width || !src.height) return;
+    const s = Math.min(w / src.width, h / src.height);
+    const dw = src.width * s, dh = src.height * s;
+    ctx.drawImage(src, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
+  function renderVideoStrip(res){
+    const m = res.m, n = m.frameCount;
+    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => (m.frameRisks[b] - m.frameRisks[a]) || (a - b));
+    elsV.strip.innerHTML = '';
+    order.forEach((idx, rank) => {
+      const r = m.frameRisks[idx];
+      const g = r < 35 ? 'safe' : (r < 65 ? 'warn' : 'danger');
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'vthumb' + (idx === res.selected ? ' selected' : '');
+      btn.dataset.idx = String(idx); btn.dataset.risk = String(r); btn.dataset.rank = String(rank + 1);
+      btn.setAttribute('role', 'listitem');
+      btn.setAttribute('aria-pressed', String(idx === res.selected));
+      btn.setAttribute('aria-label', (isKo() ? '프레임 ' : 'Frame ') + idx + ' · ' + r + '%');
+      const cv = document.createElement('canvas'); cv.width = 296; cv.height = 166;
+      btn.appendChild(cv);
+      if(rank === 0){ const top = document.createElement('span'); top.className = 'vt-top'; top.textContent = 'TOP'; btn.appendChild(top); }
+      const rk = document.createElement('span'); rk.className = 'vt-rank'; rk.textContent = '#' + (rank + 1); btn.appendChild(rk);
+      const meta = document.createElement('span'); meta.className = 'vt-meta';
+      const tt = document.createElement('span'); tt.textContent = fmt(m.frames[idx].t, 1) + 's';
+      const rr = document.createElement('span'); rr.className = 'vt-risk ' + g; rr.textContent = r + '%';
+      meta.appendChild(tt); meta.appendChild(rr); btn.appendChild(meta);
+      btn.addEventListener('click', () => selectVideoFrame(idx));
+      elsV.strip.appendChild(btn);
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#04080f'; ctx.fillRect(0, 0, cv.width, cv.height);
+      drawContain(ctx, m.frames[idx].canvas, 0, 0, cv.width, cv.height);
+    });
+  }
+  function selectVideoFrame(idx){
+    const res = state.video.result; if(!res) return;
+    if(idx < 0 || idx >= res.m.frameCount) return;
+    res.selected = idx;
+    $$('.vthumb', elsV.strip).forEach(b => { const on = Number(b.dataset.idx) === idx; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); });
+    drawVideoSelectedFrame();
+  }
+  function drawVideoSelectedFrame(){
+    const res = state.video.result; if(!res) return;
+    const idx = clamp(res.selected || 0, 0, res.m.frameCount - 1);
+    const fr = res.m.frames[idx];
+    drawImagePreview(elsV.frameCanvas, fr.canvas);
+    drawElaHeat(elsV.elaCanvas, fr.elaHeat);
+    elsV.selectedInfo.textContent = t('video.sel', { i: idx, t: fmt(fr.t, 1), r: res.m.frameRisks[idx] });
+  }
+  function redrawVideoCharts(){
+    const res = state.video.result; if(!res) return;
+    drawVideoTimeline(elsV.timelineCanvas, res);
+    drawVideoSelectedFrame();
+  }
+
+  /* ---- Video result render / pipeline ---- */
+  function renderVideoResult(m, meta, opts){
+    opts = opts || {};
+    const prevSelected = state.video.result ? state.video.result.selected : null;
+    const report = buildVideoReport(m, meta);
+    state.video.result = { report, m, meta, selected: 0 };
+    if(opts.keepSelected && prevSelected !== null) state.video.result.selected = clamp(prevSelected, 0, m.frameCount - 1);
+    else state.video.result.selected = m.topIdx;
+    const ko = isKo();
+    elsV.analysisMeta.innerHTML = '';
+    const bits = [
+      [t('meta.input'), meta.label || (ko ? '동영상' : 'video')],
+      [t('meta.length'), fmt(meta.origDur || 0, 1) + (ko ? '초' : ' s')],
+      [t('meta.keyframes'), String(m.frameCount)],
+      [t('meta.pixels'), (meta.vw && meta.vh) ? `${meta.vw}×${meta.vh}` : `${m.w}×${m.h}`],
+      [t('meta.work'), `${m.w}×${m.h}`]
+    ];
+    for(const [k, v] of bits){
+      const s = document.createElement('span'); const b = document.createElement('b'); b.textContent = k;
+      s.appendChild(b); s.appendChild(document.createTextNode(' ' + v)); elsV.analysisMeta.appendChild(s);
+    }
+    if(elsV.printMeta) elsV.printMeta.textContent = `${meta.label || ''} · ${new Date().toLocaleString(ko ? 'ko-KR' : 'en-US')}`;
+    elsV.gradeBadge.className = 'grade-badge ' + report.grade;
+    elsV.gradeBadge.textContent = report.gradeKo + ' · ' + report.score + '%';
+    elsV.verdictTitle.textContent = report.title;
+    elsV.verdictDesc.textContent = report.desc;
+    elsV.riskMarker.style.left = report.score + '%';
+    animateGauge(elsV.gaugeArc, elsV.gaugeNum, report.score, report.grade, !opts.instant, state.video);
+    renderMetricCards(elsV.metricsList, report.evidence);
+    elsV.timelineInfo.textContent = t('video.tlInfo', { n: m.frameCount, max: m.frameRisks[m.topIdx], i: m.topIdx });
+    renderVideoStrip(state.video.result);
+    const sel = state.video.result.selected;
+    elsV.selectedInfo.textContent = t('video.sel', { i: sel, t: fmt(m.frames[sel].t, 1), r: m.frameRisks[sel] });
+    showVideoState('result');
+    if(state.mode === 'video' || opts.forceDraw) redrawVideoCharts();
+  }
+  function pushVideoHistory(m, meta){
+    const entry = {
+      id: newId('v'), type: 'video', name: sanitizeName(meta.label), ts: new Date().toISOString(),
+      score: m.score, grade: m.grade,
+      metrics: {
+        ela: round(m.ela.avg, 2), lap: round(m.noise.lapAvg, 2), ent: round(m.rgb.entropyAvg, 2),
+        jump: round(m.temporal.jumpRatio, 1), frozen: m.temporal.frozenCount, keyframes: m.frameCount, dur: round(meta.origDur || 0, 1)
+      }
+    };
+    addHistory(entry);
+  }
+  function videoReportText(){
+    const res = state.video.result; if(!res) return '';
+    const r = res.report, m = res.m, ko = isKo();
+    const lines = [
+      ko ? '[FakeGuard v0.3 · Video Shield 1차 판별 리포트]' : '[FakeGuard v0.3 · Video Shield first-pass report]',
+      `${ko ? '위험도' : 'Risk'}: ${r.score}% (${r.gradeKo}) — ${r.title}`,
+      `${ko ? '입력' : 'Input'}: ${res.meta.label || (ko ? '동영상' : 'video')} · ${ko ? '길이' : 'length'}: ${fmt(res.meta.origDur || 0, 1)}${ko ? '초' : ' s'} · ${ko ? '키프레임' : 'keyframes'} ${m.frameCount}`,
+      `${ko ? '프레임별 위험도' : 'Per-frame risk'}: ${m.frameRisks.map((v, i) => '#' + i + ' ' + v + '%').join(' · ')}`,
+      '',
+      ...r.evidence.map(e => `${e.idx}. ${e.name}: ${e.value} [${t('lv.' + e.level)}] — ${e.text}`),
+      '',
+      ko ? '※ 브라우저 내 실제 신호·픽셀·프레임 연산(키프레임 ELA·라플라시안·RGB 엔트로피·프레임 간 변화량) 기반 1차 판별 결과이며 법적 증거가 아닙니다. 클라우드 AI 딥러닝 모델 연동은 추후 예정입니다.' : 'Note: first-pass result from real signal, pixel and frame processing in your browser (keyframe ELA, Laplacian, RGB entropy, inter-frame change) — not legal evidence. A cloud AI deep-learning model is planned.',
+      '(FakeGuard v0.3 · Apex Core Industries)'
+    ];
+    return lines.join('\n');
+  }
+  function videoJsonObject(){
+    const res = state.video.result; if(!res) return null;
+    const r = res.report, m = res.m;
+    return {
+      product: 'FakeGuard', version: VERSION, engine: 'Video Shield', reportType: 'video',
+      generatedAt: new Date().toISOString(),
+      input: res.meta.label || 'video', durationSec: round(res.meta.origDur || 0, 2), keyframes: m.frameCount,
+      width: m.w, height: m.h, originalWidth: res.meta.vw || m.w, originalHeight: res.meta.vh || m.h,
+      score: r.score, grade: r.grade, gradeLabel: r.gradeKo, title: r.title, description: r.desc,
+      evidence: r.evidence.map(e => ({ id: e.idx, key: e.key, name: e.name, value: e.value, level: e.level, risk: round(e.risk, 4), text: e.text })),
+      frames: m.frames.map((f, i) => ({ index: i, tSec: round(f.t, 2), risk: m.frameRisks[i], elaMean: round(f.pf.ela.mean, 3), lapMean: round(f.pf.noise.lapMean, 3), entropy: round(f.pf.rgb.entropy, 3), deltaFromPrevPct: i > 0 ? round(m.temporal.deltas[i-1], 4) : null })),
+      metrics: {
+        elaMean: round(m.ela.avg, 3), elaMax: round(m.ela.max, 3), elaHotMaxPct: round(m.ela.hotMax * 100, 3),
+        laplacianMean: round(m.noise.lapAvg, 3), laplacianBlockCv: round(m.noise.blockCvAvg, 3),
+        entropyMean: round(m.rgb.entropyAvg, 3), clippingMeanPct: round(m.rgb.clipAvg * 100, 3),
+        deltaMedianPct: round(m.temporal.dMed, 4), deltaMaxPct: round(m.temporal.dMax, 4), jumpRatio: round(m.temporal.jumpRatio, 2),
+        frozenFrames: m.temporal.frozenCount, frozenFraction: round(m.temporal.frozenFrac, 3),
+        temporalRisk: round(m.temporal.risk, 4), mixRisk: round(m.mix.risk, 4), frameRiskStdPct: round(m.mix.lStd * 100, 2)
+      },
+      weights: VID_WEIGHTS,
+      limitation: t('video.limit')
+    };
+  }
+  function downloadVideoJson(){
+    const obj = videoJsonObject(); if(!obj) return;
+    downloadBlob(`fakeguard-report-${timestampForFile()}.json`, JSON.stringify(obj, null, 2), 'application/json');
+    toast(t('toast.json'));
+  }
+  async function runVideoDemo(kind){
+    const token = ++state.video.runToken;
+    clearVideoError(); setVideoBusy(true); showVideoState('processing');
+    elsV.scanTitle.textContent = t('video.proc.sampleTitle');
+    elsV.scanSub.textContent = kind === 'ai' ? t('video.proc.sampleSubB') : t('video.proc.sampleSubA');
+    setVideoProgress(0, 1);
+    showVideoFileMeta(null);
+    try {
+      await new Promise(r => setTimeout(r, 30));
+      if(token !== state.video.runToken) return;
+      const demo = buildVideoDemoFrames(kind);
+      const name = kind === 'ai' ? 'demo-b-jump-flat-mixed.seq' : 'demo-a-natural-motion.seq';
+      showVideoFileMeta(name, null, 'meta.builtin', `${VID_DEMO_FRAMES} frames · ${demo.w}×${demo.h} · `);
+      elsV.scanTitle.textContent = t('video.proc.analyzeTitle');
+      elsV.scanSub.textContent = t('video.proc.analyzeSub');
+      const m = await analyzeVideoFrames(demo.frames, (p, tot) => { if(token === state.video.runToken) setVideoProgress(p, tot); }, () => token !== state.video.runToken);
+      if(!m || token !== state.video.runToken) return;
+      const meta = { label: name, origDur: demo.dur, w: demo.w, h: demo.h, vw: demo.w, vh: demo.h, record: true };
+      renderVideoResult(m, meta, {});
+      pushVideoHistory(m, meta);
+      setVideoBusy(false); refreshVideoStatus();
+    } catch(err){
+      console.warn('[FakeGuard]', err);
+      if(token !== state.video.runToken) return;
+      setVideoBusy(false); showVideoState('empty');
+      showVideoError(t('err.vidSample'), 'err.vidSample');
+    }
+  }
+  function isVideoFile(file){
+    if(!file) return false;
+    if(file.type && file.type.startsWith('video/')) return true;
+    return VID_EXT.test(file.name || '');
+  }
+  async function handleVideoFile(file){
+    clearVideoError();
+    if(!file) return;
+    if(!isVideoFile(file)){ showVideoError(t('err.vidType'), 'err.vidType'); return; }
+    if(file.size > VID_MAX_BYTES){ showVideoError(t('err.vidSize'), 'err.vidSize'); return; }
+    const token = ++state.video.runToken;
+    setVideoBusy(true); showVideoState('processing');
+    elsV.scanTitle.textContent = t('video.proc.fileTitle');
+    elsV.scanSub.textContent = file.name;
+    setVideoProgress(0, 1);
+    const sizeTxt = file.size < 1024 * 1024 ? Math.max(1, Math.round(file.size / 1024)) + 'KB' : fmt(file.size / 1024 / 1024, 1) + 'MB';
+    showVideoFileMeta(file.name, sizeTxt);
+    let url = null, video = null;
+    try {
+      url = URL.createObjectURL(file);
+      video = document.createElement('video');
+      video.preload = 'auto'; video.muted = true; video.playsInline = true; video.src = url;
+      await new Promise((resolve, reject) => {
+        let settled = false;
+        const cleanup = () => { clearTimeout(timer); video.removeEventListener('loadedmetadata', ok); video.removeEventListener('error', bad); };
+        const ok = () => { if(settled) return; settled = true; cleanup(); resolve(); };
+        const bad = () => { if(settled) return; settled = true; cleanup(); reject(new Error('decode')); };
+        const timer = setTimeout(() => bad(), 5000);
+        video.addEventListener('loadedmetadata', ok);
+        video.addEventListener('error', bad);
+        if(video.readyState >= 1 && video.videoWidth) ok();
+        try { video.load(); } catch(e) {}
+      });
+      if(token !== state.video.runToken) return;
+      const dur = video.duration;
+      if(!isFinite(dur) || dur <= 0 || !video.videoWidth) throw new Error('decode');
+      if(dur < VID_MIN_SEC){
+        setVideoBusy(false); showVideoState('empty');
+        showVideoError(t('err.vidShort', { sec: fmt(dur, 2) }), 'err.vidShort', { sec: fmt(dur, 2) });
+        return;
+      }
+      showVideoFileMeta(file.name, `${fmt(dur, 1)}s · ${video.videoWidth}×${video.videoHeight} · ${sizeTxt}`);
+      const extracted = await extractVideoFrames(video, dur, (p, tot) => { if(token === state.video.runToken) setVideoProgress(p, tot); }, () => token !== state.video.runToken);
+      if(!extracted || token !== state.video.runToken) return;
+      elsV.scanTitle.textContent = t('video.proc.analyzeTitle');
+      elsV.scanSub.textContent = t('video.proc.analyzeSub');
+      setVideoProgress(0, 1);
+      const m = await analyzeVideoFrames(extracted.frames, (p, tot) => { if(token === state.video.runToken) setVideoProgress(p, tot); }, () => token !== state.video.runToken);
+      if(!m || token !== state.video.runToken) return;
+      const meta = { label: file.name, origDur: dur, w: m.w, h: m.h, vw: extracted.vw, vh: extracted.vh, record: true };
+      renderVideoResult(m, meta, {});
+      pushVideoHistory(m, meta);
+      setVideoBusy(false); refreshVideoStatus();
+    } catch(err){
+      console.warn('[FakeGuard]', err);
+      if(token !== state.video.runToken) return;
+      setVideoBusy(false); showVideoState('empty');
+      showVideoError(t('err.vidDecode'), 'err.vidDecode');
+    } finally {
+      if(video){ try { video.removeAttribute('src'); video.load(); } catch(e) {} }
+      if(url){ try { URL.revokeObjectURL(url); } catch(e) {} }
+    }
+  }
+  function resetVideo(){
+    ++state.video.runToken;
+    state.video.result = null; cancelAnimationFrame(state.video.raf);
+    clearVideoError(); showVideoFileMeta(null); showVideoState('empty'); setVideoBusy(false); refreshVideoStatus();
+    elsV.progressBar.style.width = '0%';
+    elsV.metricsList.innerHTML = '';
+    elsV.strip.innerHTML = '';
+    elsV.selectedInfo.textContent = '';
+    elsV.timelineInfo.textContent = '';
+    drawVideoTimeline(elsV.timelineCanvas, null);
+    drawImagePreview(elsV.frameCanvas, null);
+    drawElaHeat(elsV.elaCanvas, null);
+  }
+
+  /* ======================================================================
+     v0.3 — SHARE CARD (1080×1080 PNG, rendered on canvas)
+     ====================================================================== */
+  const FONT_UI = '"Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo", "Liberation Sans", Arial, sans-serif';
+  const FONT_MONO_C = '"JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono CJK KR", ui-monospace, monospace';
+
+  function getShareSource(kind){
+    if(kind === 'audio' && state.audio.result){
+      const r = state.audio.result;
+      return { report: r.report, name: r.meta.label || '', engineKey: 'card.engine.audio', gaugeKey: 'gauge.risk', type: 'audio' };
+    }
+    if(kind === 'image' && state.image.result){
+      const r = state.image.result;
+      return { report: r.report, name: r.meta.label || '', engineKey: 'card.engine.image', gaugeKey: 'gauge.imgrisk', type: 'image' };
+    }
+    if(kind === 'video' && state.video.result){
+      const r = state.video.result;
+      return { report: r.report, name: r.meta.label || '', engineKey: 'card.engine.video', gaugeKey: 'gauge.vidrisk', type: 'video' };
+    }
+    return null;
+  }
+  function fitText(ctx, text, maxWidth){
+    const s = String(text || '');
+    if(ctx.measureText(s).width <= maxWidth) return s;
+    let out = s;
+    while(out.length > 1 && ctx.measureText(out + '…').width > maxWidth) out = out.slice(0, -1);
+    return out + '…';
+  }
+  function wrapCanvasLines(ctx, text, x, y, maxWidth, lineHeight, maxLines){
+    const s = String(text || '').replace(/\s+/g, ' ').trim();
+    if(!s) return 0;
+    const lines = [];
+    let cur = '';
+    const chars = Array.from(s);
+    for(let i=0; i<chars.length; i++){
+      const ch = chars[i];
+      if(ctx.measureText(cur + ch).width > maxWidth && cur){
+        const sp = cur.lastIndexOf(' ');
+        if(sp > 0 && ctx.measureText(cur.slice(0, sp)).width > maxWidth * 0.45){
+          lines.push(cur.slice(0, sp)); cur = cur.slice(sp + 1) + (ch === ' ' ? '' : ch);
+        } else {
+          lines.push(cur); cur = ch === ' ' ? '' : ch;
+        }
+        if(lines.length >= maxLines) break;
+      } else {
+        cur += ch;
+      }
+    }
+    if(cur && lines.length < maxLines) lines.push(cur);
+    for(let i=0; i<lines.length; i++) ctx.fillText(lines[i], x, y + i * lineHeight);
+    return lines.length;
+  }
+  function roundRectPath(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function drawShieldMark(ctx, x, y, scale){
+    ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.strokeStyle = '#7eeaff'; ctx.fillStyle = 'rgba(57,213,255,.08)'; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(20, 3.5); ctx.lineTo(34, 8.6); ctx.lineTo(34, 18.7); ctx.quadraticCurveTo(34, 30.6, 20, 36.5); ctx.quadraticCurveTo(6, 30.6, 6, 18.7); ctx.lineTo(6, 8.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(11.5, 20.5); ctx.lineTo(14.7, 20.5); ctx.lineTo(16.8, 14.3); ctx.lineTo(20, 26.3); ctx.lineTo(22.4, 18); ctx.lineTo(24.1, 22.2); ctx.lineTo(28.5, 22.2); ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.restore();
+  }
+  function renderShareCard(kind){
+    const src = getShareSource(kind);
+    if(!src) return null;
+    const r = src.report;
+    const S = 1080;
+    const c = document.createElement('canvas'); c.width = S; c.height = S;
+    const ctx = c.getContext('2d');
+    // background
+    const bg = ctx.createLinearGradient(0, 0, S, S);
+    bg.addColorStop(0, '#050912'); bg.addColorStop(0.55, '#081326'); bg.addColorStop(1, '#0a1a30');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, S, S);
+    let glow = ctx.createRadialGradient(880, 110, 20, 880, 110, 620);
+    glow.addColorStop(0, 'rgba(57,213,255,.20)'); glow.addColorStop(1, 'rgba(57,213,255,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, S, S);
+    glow = ctx.createRadialGradient(120, 1010, 10, 120, 1010, 520);
+    glow.addColorStop(0, 'rgba(91,124,250,.16)'); glow.addColorStop(1, 'rgba(91,124,250,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = 'rgba(120,165,230,.06)'; ctx.lineWidth = 1;
+    for(let i=1; i<17; i++){ const p = i * 64 + 0.5; ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, S); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(S, p); ctx.stroke(); }
+    // card border
+    roundRectPath(ctx, 28, 28, S - 56, S - 56, 44);
+    const border = ctx.createLinearGradient(28, 28, S - 28, S - 28);
+    border.addColorStop(0, 'rgba(126,234,255,.55)'); border.addColorStop(0.5, 'rgba(91,124,250,.30)'); border.addColorStop(1, 'rgba(126,234,255,.16)');
+    ctx.strokeStyle = border; ctx.lineWidth = 3; ctx.stroke();
+    // header
+    drawShieldMark(ctx, 76, 68, 2.5);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#eef4ff'; ctx.font = '800 58px ' + FONT_UI; ctx.fillText('Fake', 186, 128);
+    const fw = ctx.measureText('Fake').width;
+    ctx.fillStyle = '#39d5ff'; ctx.fillText('Guard', 186 + fw, 128);
+    ctx.fillStyle = '#8ba2c2'; ctx.font = '600 20px ' + FONT_MONO_C; ctx.fillText('APEX CORE INDUSTRIES', 188, 162);
+    const now = new Date(), p2 = (x) => String(x).padStart(2, '0');
+    const dateStr = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#7f97b8'; ctx.font = '600 24px ' + FONT_MONO_C; ctx.fillText(dateStr, S - 76, 104);
+    ctx.fillStyle = '#5f7a9c'; ctx.font = '600 17px ' + FONT_MONO_C; ctx.fillText(t('card.kicker'), S - 76, 138);
+    ctx.strokeStyle = 'rgba(120,170,230,.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(76, 198); ctx.lineTo(S - 76, 198); ctx.stroke();
+    // engine pill
+    const eng = t(src.engineKey);
+    ctx.font = '700 27px ' + FONT_MONO_C;
+    const engW = ctx.measureText(eng).width;
+    ctx.fillStyle = 'rgba(57,213,255,.10)'; roundRectPath(ctx, 76, 228, engW + 56, 60, 30); ctx.fill();
+    ctx.strokeStyle = 'rgba(57,213,255,.42)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#bfeeff'; ctx.textAlign = 'left'; ctx.fillText(eng, 104, 267);
+    // gauge on the left
+    const cx = 250, cy = 486, R = 148;
+    ctx.lineWidth = 28; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(130,170,230,.14)';
+    ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI * 0.75, Math.PI * 2.25); ctx.stroke();
+    const col = COLORS[r.grade];
+    ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 26;
+    ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * clamp(r.score, 0, 100) / 100); ctx.stroke();
+    ctx.shadowBlur = 0;
+    const scoreCol = r.grade === 'safe' ? '#c9ffe9' : (r.grade === 'warn' ? '#ffe3b0' : '#ffd0d9');
+    ctx.fillStyle = scoreCol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 118px ' + FONT_UI;
+    const numW = ctx.measureText(String(r.score)).width;
+    ctx.fillText(String(r.score), cx - 20, cy - 6);
+    ctx.font = '800 44px ' + FONT_UI; ctx.textAlign = 'left';
+    ctx.fillText('%', cx - 20 + numW / 2 + 4, cy + 20);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#93a3bd'; ctx.font = '600 22px ' + FONT_UI;
+    ctx.fillText(t(src.gaugeKey), cx, cy + 82);
+    // right: grade badge + verdict title + input name
+    const gx = 470, rightEdge = S - 76;
+    const gradeLabel = t('grade.' + r.grade).toUpperCase();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '800 25px ' + FONT_MONO_C;
+    const gw = ctx.measureText(gradeLabel).width;
+    ctx.fillStyle = 'rgba(255,255,255,.04)'; roundRectPath(ctx, gx, 326, gw + 76, 52, 26); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(gx + 28, 352, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillText(gradeLabel, gx + 48, 361);
+    ctx.fillStyle = '#f2f7ff'; ctx.font = '800 44px ' + FONT_UI;
+    wrapCanvasLines(ctx, r.title, gx, 434, rightEdge - gx, 54, 3);
+    ctx.fillStyle = '#7f97b8'; ctx.font = '500 20px ' + FONT_MONO_C;
+    ctx.fillText(fitText(ctx, src.name, rightEdge - gx), gx, 600);
+    // evidence top 3
+    const top3 = r.evidence.slice().sort((a, b) => (b.risk - a.risk) || 0).slice(0, 3);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#5f7a9c'; ctx.font = '700 19px ' + FONT_MONO_C;
+    ctx.fillText(t('card.evidence'), 80, 706);
+    const lvCol = { low: '#2fe3a1', mid: '#ffb547', high: '#ff4d6d', na: '#9bb0cc' };
+    top3.forEach((e, i) => {
+      const y = 760 + i * 58;
+      ctx.beginPath(); ctx.arc(88, y - 8, 6, 0, Math.PI * 2); ctx.fillStyle = lvCol[e.level] || '#9bb0cc'; ctx.fill();
+      ctx.textAlign = 'left'; ctx.fillStyle = '#39d5ff'; ctx.font = '700 19px ' + FONT_MONO_C; ctx.fillText(e.idx || ('0' + (i + 1)), 104, y);
+      ctx.fillStyle = '#eef4ff'; ctx.font = '700 25px ' + FONT_UI;
+      const nm = fitText(ctx, e.name, 400);
+      ctx.fillText(nm, 148, y);
+      const nw = ctx.measureText(nm).width;
+      ctx.font = '600 20px ' + FONT_MONO_C; ctx.fillStyle = '#8fe6ff'; ctx.textAlign = 'right';
+      ctx.fillText(fitText(ctx, e.value, rightEdge - (148 + nw + 18)), rightEdge, y);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#8fa3bf'; ctx.font = '400 18px ' + FONT_UI;
+      ctx.fillText(fitText(ctx, e.text, rightEdge - 148), 148, y + 27);
+    });
+    // limitation box
+    ctx.fillStyle = 'rgba(255,181,71,.07)'; roundRectPath(ctx, 76, 922, S - 152, 78, 14); ctx.fill();
+    ctx.fillStyle = 'rgba(255,181,71,.65)'; ctx.fillRect(76, 922, 4, 78);
+    ctx.fillStyle = '#c9b28e'; ctx.font = '500 19px ' + FONT_UI;
+    wrapCanvasLines(ctx, t('card.limit'), 104, 952, S - 76 - 104, 25, 2);
+    // footer
+    ctx.textAlign = 'left'; ctx.fillStyle = '#7eeaff'; ctx.font = '800 27px ' + FONT_MONO_C; ctx.fillText(t('card.footer'), 80, 1034);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#5f7a9c'; ctx.font = '600 17px ' + FONT_MONO_C; ctx.fillText(t('card.product'), S - 80, 1032);
+    return c;
+  }
+  function downloadShareCard(kind){
+    const c = renderShareCard(kind);
+    if(!c) return false;
+    try {
+      c.toBlob((blob) => {
+        if(!blob){ toast(t('toast.shareFail')); return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `fakeguard-share-${kind}-${timestampForFile()}.png`;
+        a.style.display = 'none'; document.body.appendChild(a); a.click();
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch(e) {} try { a.remove(); } catch(e) {} }, 1500);
+        toast(t('toast.share'));
+      }, 'image/png');
+      return true;
+    } catch(e){ console.warn('[FakeGuard]', e); toast(t('toast.shareFail')); return false; }
+  }
+  /* 1200×630 Open Graph preview image (saved next to index.html for link previews). */
+  function renderOgImageCanvas(lang){
+    const ko = lang !== 'en';
+    const W = 1200, H = 630;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#050912'); bg.addColorStop(0.55, '#081326'); bg.addColorStop(1, '#0c2140');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(960, 80, 20, 960, 80, 560);
+    glow.addColorStop(0, 'rgba(57,213,255,.24)'); glow.addColorStop(1, 'rgba(57,213,255,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(120,165,230,.07)'; ctx.lineWidth = 1;
+    for(let i=1; i<19; i++){ const p = i * 64 + 0.5; ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, H); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(W, p); ctx.stroke(); }
+    roundRectPath(ctx, 24, 24, W - 48, H - 48, 36); ctx.strokeStyle = 'rgba(126,234,255,.30)'; ctx.lineWidth = 2.5; ctx.stroke();
+    drawShieldMark(ctx, 70, 58, 2.4);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#eef4ff'; ctx.font = '800 54px ' + FONT_UI; ctx.fillText('Fake', 172, 114);
+    const fw = ctx.measureText('Fake').width;
+    ctx.fillStyle = '#39d5ff'; ctx.fillText('Guard', 172 + fw, 114);
+    ctx.fillStyle = '#8ba2c2'; ctx.font = '600 19px ' + FONT_MONO_C; ctx.fillText('APEX CORE INDUSTRIES', 174, 146);
+    ctx.fillStyle = '#39d5ff'; ctx.font = '700 22px ' + FONT_MONO_C;
+    ctx.fillText(ko ? 'AI 음성 · 이미지 · 동영상 위조 탐지 · v0.3' : 'AI VOICE · IMAGE · VIDEO FORGERY DETECTION · v0.3', 70, 222);
+    ctx.fillStyle = '#f2f7ff'; ctx.font = '800 58px ' + FONT_UI;
+    const head = ko ? '귀를 속이는 목소리도, 눈과 프레임을 속이는 것도 읽어냅니다.' : 'Deceptive voices, doctored images and spliced video — read frame by frame.';
+    wrapCanvasLines(ctx, head, 70, 306, W - 140, 72, 2);
+    ctx.fillStyle = '#9fb2cb'; ctx.font = '500 25px ' + FONT_UI;
+    wrapCanvasLines(ctx, ko ? '브라우저 안에서 실제 신호·픽셀·프레임 연산으로 0~100% 위험도와 근거를 즉시 확인. 설치·서버 업로드 없음.' : 'Real signal, pixel and frame processing in your browser gives a 0–100% risk score and evidence instantly. No install, no server upload.', 70, 440, W - 140, 38, 2);
+    const chips = ['AUDIO SHIELD', 'IMAGE SHIELD', 'VIDEO SHIELD', 'A/B COMPARE'];
+    let cx0 = 70;
+    ctx.font = '700 18px ' + FONT_MONO_C;
+    chips.forEach(ch => {
+      const cw = ctx.measureText(ch).width + 32;
+      ctx.fillStyle = 'rgba(57,213,255,.09)'; roundRectPath(ctx, cx0, 530, cw, 40, 20); ctx.fill();
+      ctx.strokeStyle = 'rgba(57,213,255,.38)'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = '#bfeeff'; ctx.textAlign = 'left'; ctx.fillText(ch, cx0 + 16, 556);
+      cx0 += cw + 9;
+    });
+    ctx.textAlign = 'right'; ctx.fillStyle = '#7eeaff'; ctx.font = '800 23px ' + FONT_MONO_C; ctx.fillText('apex-fakeguard.vercel.app', W - 70, 556);
+    return c;
+  }
+
+  /* ======================================================================
+     v0.3 — COMPARE MODE (A/B slots, Δ risk, per-metric bar chart)
+     ====================================================================== */
+  const elsC = {
+    status: $('#cmpStatus'),
+    fillAudio: $('#cmpFillAudio'), fillImage: $('#cmpFillImage'), fillVideo: $('#cmpFillVideo'),
+    bodyA: $('#cmpSlotABody'), bodyB: $('#cmpSlotBBody'), clearA: $('#cmpClearA'), clearB: $('#cmpClearB'),
+    result: $('#cmpResult'), scoreA: $('#cmpScoreA'), scoreB: $('#cmpScoreB'), metaA: $('#cmpMetaA'), metaB: $('#cmpMetaB'),
+    cellA: $('#cmpCellA'), cellB: $('#cmpCellB'),
+    delta: $('#cmpDelta'), deltaDesc: $('#cmpDeltaDesc'),
+    chartCard: $('#cmpChartCard'), chartCanvas: $('#cmpChartCanvas'), notice: $('#cmpNotice'),
+    swapBtn: $('#cmpSwapBtn'), resetBtn: $('#cmpResetBtn'), copyBtn: $('#cmpCopyBtn'),
+    count: $('#cmpCount'), panel: $('#compareAppPanel')
+  };
+
+  function slotReport(slot){
+    if(!slot) return null;
+    if(slot.type === 'audio') return buildAudioReport(slot.m, slot.meta);
+    if(slot.type === 'image') return buildImageReport(slot.m, slot.meta);
+    if(slot.type === 'video') return buildVideoReport(slot.m, slot.meta);
+    return null;
+  }
+  function slotFromCurrent(type){
+    let res = null;
+    if(type === 'audio') res = state.audio.result;
+    else if(type === 'image') res = state.image.result;
+    else if(type === 'video') res = state.video.result;
+    if(!res || !res.m) return null;
+    return { type, m: res.m, meta: res.meta };
+  }
+  function setCmpStatus(text, cls){ elsC.status.textContent = text; elsC.status.className = 'app-status' + (cls ? ' ' + cls : ''); }
+  function refreshCompareStatus(){
+    if(state.compare.busy){ setCmpStatus(t('cmp.status.busy'), 'busy'); return; }
+    const a = !!state.compare.A, b = !!state.compare.B;
+    if(a && b) setCmpStatus(t('cmp.status.ready'), 'ok');
+    else if(a) setCmpStatus(t('cmp.status.onlyA'));
+    else if(b) setCmpStatus(t('cmp.status.onlyB'));
+    else setCmpStatus(t('cmp.status.wait'));
+  }
+  function addToCompare(slotName, type){
+    const slot = slotFromCurrent(type);
+    if(!slot){ toast(t('toast.cmpNoResult')); return false; }
+    state.compare[slotName] = slot;
+    renderCompare();
+    toast(t('toast.cmpAdded', { slot: slotName }));
+    return true;
+  }
+  function cmpSlotHtml(slot, side){
+    if(!slot) return `<p class="cmp-slot-empty">${escapeHtml(t('cmp.empty'))}</p>`;
+    const rep = slotReport(slot);
+    if(!rep) return `<p class="cmp-slot-empty">${escapeHtml(t('cmp.empty'))}</p>`;
+    const name = escapeHtml((slot.meta && slot.meta.label) ? slot.meta.label : '');
+    const typeLabel = t('cmp.type.' + slot.type);
+    const top = rep.evidence.slice().sort((x, y) => (y.risk - x.risk) || 0).slice(0, 3);
+    const barCol = side === 'A' ? '#39d5ff' : '#ff7b93';
+    const mini = top.map(e => `<div class="cmp-mini-row"><span class="cmp-mini-name">${escapeHtml(e.name)}</span><span class="cmp-mini-bar"><i style="width:${Math.round(clamp(e.risk, 0, 1) * 100)}%;background:${barCol}"></i></span><span class="cmp-mini-val">${Math.round(clamp(e.risk, 0, 1) * 100)}%</span></div>`).join('');
+    const metricWord = isKo() ? '개 지표' : ' metrics';
+    return `<div class="cmp-slot-item">
+        <span class="cmp-slot-score ${rep.grade}">${rep.score}%</span>
+        <div class="cmp-slot-info">
+          <div class="cmp-slot-name">${name}</div>
+          <div class="cmp-slot-sub">${escapeHtml(typeLabel)} · ${escapeHtml(rep.gradeKo)} · ${rep.evidence.length}${metricWord}</div>
+        </div>
+      </div>
+      <div class="cmp-slot-mini">${mini}</div>`;
+  }
+  function renderCompare(){
+    const A = state.compare.A, B = state.compare.B;
+    const repA = slotReport(A), repB = slotReport(B);
+    elsC.count.textContent = ((A ? 1 : 0) + (B ? 1 : 0)) + '/2';
+    elsC.bodyA.innerHTML = cmpSlotHtml(A, 'A');
+    elsC.bodyB.innerHTML = cmpSlotHtml(B, 'B');
+    elsC.clearA.disabled = !A; elsC.clearB.disabled = !B;
+    const both = !!(repA && repB);
+    elsC.result.classList.toggle('hidden', !both);
+    elsC.swapBtn.disabled = !both; elsC.copyBtn.disabled = !both;
+    state.compare.delta = null; state.compare.sameType = false;
+    if(!both){ refreshCompareStatus(); return; }
+    const sameType = A.type === B.type;
+    state.compare.sameType = sameType;
+    const d = repB.score - repA.score;
+    state.compare.delta = d;
+    elsC.cellA.className = 'cmp-score-cell a ' + repA.grade;
+    elsC.cellB.className = 'cmp-score-cell b ' + repB.grade;
+    elsC.scoreA.textContent = repA.score + '%';
+    elsC.scoreB.textContent = repB.score + '%';
+    elsC.metaA.textContent = t('cmp.type.' + A.type) + ' · ' + repA.gradeKo + ' — ' + repA.title;
+    elsC.metaB.textContent = t('cmp.type.' + B.type) + ' · ' + repB.gradeKo + ' — ' + repB.title;
+    const abs = Math.abs(d);
+    elsC.delta.textContent = (d > 0 ? '+' : (d < 0 ? '−' : '±')) + abs + '%p';
+    elsC.delta.className = 'dv ' + (d > 0 ? 'up' : (d < 0 ? 'down' : 'same'));
+    if(d === 0) elsC.deltaDesc.textContent = t('cmp.deltaSame');
+    else if(d > 0) elsC.deltaDesc.textContent = t('cmp.deltaUp', { d: abs });
+    else elsC.deltaDesc.textContent = t('cmp.deltaDown', { d: abs });
+    elsC.chartCard.classList.toggle('hidden', !sameType);
+    elsC.notice.classList.toggle('hidden', sameType);
+    if(!sameType) elsC.notice.textContent = t('cmp.notice.diffType');
+    refreshCompareStatus();
+    if(state.mode === 'compare') drawCompareChart();
+  }
+  function drawCompareChart(){
+    const canvas = elsC.chartCanvas; if(!canvas) return;
+    const { ctx, w, h } = setupCanvas(canvas);
+    ctx.fillStyle = 'rgba(4,8,16,.92)'; ctx.fillRect(0, 0, w, h);
+    const A = state.compare.A, B = state.compare.B;
+    const repA = slotReport(A), repB = slotReport(B);
+    if(!repA || !repB || A.type !== B.type || !repA.evidence.length){
+      ctx.fillStyle = 'rgba(120,150,190,.3)'; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('—', w / 2, h / 2); return;
+    }
+    const evA = repA.evidence, evB = repB.evidence;
+    const n = evA.length;
+    const narrow = w < 520;
+    const padL = narrow ? Math.max(98, w * 0.38) : Math.min(268, Math.max(150, w * 0.26));
+    const padR = narrow ? 50 : 62;
+    const padT = 12, padB = 12;
+    const cw = w - padL - padR;
+    const rowH = (h - padT - padB) / n;
+    const barH = Math.min(9, Math.max(4, rowH * 0.2));
+    ctx.textBaseline = 'middle';
+    for(let i=0; i<n; i++){
+      const a = evA[i];
+      const b = evB.find(e => e.key === a.key) || evB[i] || { risk: 0, value: '' };
+      const yc = padT + rowH * (i + 0.5);
+      if(i > 0){ ctx.strokeStyle = 'rgba(130,170,230,.08)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(8, Math.round(yc - rowH / 2) + 0.5); ctx.lineTo(w - 8, Math.round(yc - rowH / 2) + 0.5); ctx.stroke(); }
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#63758f'; ctx.font = '600 10px ui-monospace, monospace'; ctx.fillText(a.idx || ('0' + (i + 1)), 10, yc - 8);
+      ctx.fillStyle = '#c6d5ea'; ctx.font = (narrow ? '600 10.5px ' : '600 12px ') + FONT_UI;
+      ctx.fillText(fitText(ctx, a.name, padL - (narrow ? 32 : 38)), narrow ? 26 : 30, yc - 8);
+      const dpp = Math.round((clamp(b.risk, 0, 1) - clamp(a.risk, 0, 1)) * 100);
+      ctx.fillStyle = dpp > 0 ? '#ff9db0' : (dpp < 0 ? '#5fe3c0' : '#9fb2cb');
+      ctx.font = '600 10px ui-monospace, monospace';
+      ctx.fillText('Δ ' + (dpp > 0 ? '+' : '') + dpp + 'pp', narrow ? 26 : 30, yc + 8);
+      ctx.textAlign = 'left';
+      const x0 = padL, x1 = padL + cw;
+      const wa = Math.max(1, clamp(a.risk, 0, 1) * cw), wb = Math.max(1, clamp(b.risk, 0, 1) * cw);
+      ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(x0, yc - barH - 3, cw, barH);
+      ctx.fillStyle = '#39d5ff'; ctx.fillRect(x0, yc - barH - 3, wa, barH);
+      ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(x0, yc + 2, cw, barH);
+      ctx.fillStyle = '#ff7b93'; ctx.fillRect(x0, yc + 2, wb, barH);
+      ctx.font = '600 10.5px ui-monospace, monospace';
+      ctx.fillStyle = '#8fe6ff'; ctx.fillText(Math.round(clamp(a.risk, 0, 1) * 100) + '%', x1 + 6, yc - barH / 2 - 2);
+      ctx.fillStyle = '#ffb3c0'; ctx.fillText(Math.round(clamp(b.risk, 0, 1) * 100) + '%', x1 + 6, yc + barH / 2 + 2);
+    }
+  }
+  function compareText(){
+    const A = state.compare.A, B = state.compare.B;
+    const repA = slotReport(A), repB = slotReport(B);
+    if(!repA || !repB) return '';
+    const ko = isKo();
+    const d = repB.score - repA.score;
+    const desc = d === 0 ? t('cmp.deltaSame') : (d > 0 ? t('cmp.deltaUp', { d: Math.abs(d) }) : t('cmp.deltaDown', { d: Math.abs(d) }));
+    const lines = [
+      ko ? '[FakeGuard v0.3 · A/B 비교]' : '[FakeGuard v0.3 · A/B comparison]',
+      `A: ${repA.score}% (${repA.gradeKo}) — ${(A.meta && A.meta.label) || ''} · ${repA.title}`,
+      `B: ${repB.score}% (${repB.gradeKo}) — ${(B.meta && B.meta.label) || ''} · ${repB.title}`,
+      `${ko ? 'Δ 위험도 차이' : 'Δ risk difference'}: ${d > 0 ? '+' : ''}${d}%p · ${desc}`
+    ];
+    if(A.type === B.type){
+      lines.push('');
+      for(const ea of repA.evidence){
+        const eb = repB.evidence.find(e => e.key === ea.key);
+        if(!eb) continue;
+        const da = Math.round(ea.risk * 100), db = Math.round(eb.risk * 100);
+        lines.push(`${ea.idx}. ${ea.name}: A ${da}% · B ${db}% (Δ ${db - da > 0 ? '+' : ''}${db - da}%p)`);
+      }
+    } else {
+      lines.push('');
+      lines.push(t('cmp.notice.diffType'));
+    }
+    lines.push('');
+    lines.push(ko ? '※ 브라우저 내 실제 신호·픽셀·프레임 연산 기반 1차 판별이며 법적 증거가 아닙니다. 클라우드 AI 딥러닝 모델 연동은 추후 예정입니다.' : 'Note: first-pass result from real signal, pixel and frame processing in your browser — not legal evidence. A cloud AI deep-learning model is planned.');
+    lines.push('(FakeGuard v0.3 · Apex Core Industries)');
+    return lines.join('\n');
+  }
+  async function computeAudioSlot(kind){
+    const buf = await getSampleBuffer(kind);
+    const cap = await captureFramesOffline(buf, () => {});
+    const m = computeMetrics(cap.frames, cap.sr, cap.dur);
+    m.wavePeaks = cap.wavePeaks;
+    return { type: 'audio', m, meta: { label: kind === 'ai' ? 'sample-b-ai-voice.wav' : 'sample-a-natural-voice.wav', origDur: buf.duration, truncated: false, sampleRate: cap.sr, wavePeaks: cap.wavePeaks, record: false } };
+  }
+  async function computeImageSlot(kind){
+    const blob = await getImageSampleBlob(kind);
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const metaInfo = scanImageMetadata(bytes, blob.size);
+    const bitmap = await createImageBitmap(blob);
+    const origW = bitmap.width, origH = bitmap.height;
+    const scale = Math.min(1, IMG_MAX_SIDE / Math.max(origW, origH));
+    const w = Math.max(1, Math.round(origW * scale)), h = Math.max(1, Math.round(origH * scale));
+    const work = document.createElement('canvas'); work.width = w; work.height = h;
+    const wctx = work.getContext('2d', { willReadFrequently: true });
+    wctx.fillStyle = '#ffffff'; wctx.fillRect(0, 0, w, h);
+    wctx.imageSmoothingEnabled = true; wctx.imageSmoothingQuality = 'high';
+    wctx.drawImage(bitmap, 0, 0, w, h);
+    if(bitmap.close) bitmap.close();
+    const srcData = wctx.getImageData(0, 0, w, h);
+    const jpegBlob = await new Promise((res, rej) => work.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/jpeg', 0.85));
+    const jbmp = await createImageBitmap(jpegBlob);
+    const elaC = document.createElement('canvas'); elaC.width = w; elaC.height = h;
+    const ectx = elaC.getContext('2d', { willReadFrequently: true });
+    ectx.fillStyle = '#ffffff'; ectx.fillRect(0, 0, w, h); ectx.drawImage(jbmp, 0, 0, w, h);
+    if(jbmp.close) jbmp.close();
+    const reData = ectx.getImageData(0, 0, w, h);
+    const m = computeImageMetrics(srcData, reData, w, h, origW, origH, blob.size, metaInfo, work);
+    return { type: 'image', m, meta: { label: kind === 'flat' ? 'sample-b-flat-gradient.png' : 'sample-a-natural-texture.png', record: false } };
+  }
+  async function computeVideoSlot(kind){
+    const demo = buildVideoDemoFrames(kind);
+    const m = await analyzeVideoFrames(demo.frames, null, null);
+    if(!m) throw new Error('video demo');
+    return { type: 'video', m, meta: { label: kind === 'ai' ? 'demo-b-jump-flat-mixed.seq' : 'demo-a-natural-motion.seq', origDur: demo.dur, w: demo.w, h: demo.h, vw: demo.w, vh: demo.h, record: false } };
+  }
+  function setCompareBusy(b){
+    state.compare.busy = b;
+    [elsC.fillAudio, elsC.fillImage, elsC.fillVideo].forEach(btn => { btn.disabled = b; });
+    refreshCompareStatus();
+  }
+  async function fillComparePreset(kind){
+    if(state.compare.busy) return;
+    const token = ++state.compare.runToken;
+    setCompareBusy(true);
+    try {
+      let A, B;
+      if(kind === 'audio'){ A = await computeAudioSlot('natural'); B = await computeAudioSlot('ai'); }
+      else if(kind === 'image'){ A = await computeImageSlot('natural'); B = await computeImageSlot('flat'); }
+      else { A = await computeVideoSlot('natural'); B = await computeVideoSlot('ai'); }
+      if(token !== state.compare.runToken) return;
+      state.compare.A = A; state.compare.B = B;
+      setCompareBusy(false);
+      renderCompare();
+    } catch(err){
+      console.warn('[FakeGuard]', err);
+      if(token !== state.compare.runToken) return;
+      setCompareBusy(false);
+      toast(t('toast.cmpPresetFail'));
+    }
+  }
+
+  /* ---- v0.3 event wiring (Video Shield, Compare, Share card) ---- */
+  $('#tabVideo').addEventListener('click', () => setMode('video'));
+  $('#tabCompare').addEventListener('click', () => setMode('compare'));
+  elsV.sampleNatural.addEventListener('click', () => runVideoDemo('natural'));
+  elsV.sampleAi.addEventListener('click', () => runVideoDemo('ai'));
+  elsV.dropzone.addEventListener('click', () => elsV.fileInput.click());
+  elsV.dropzone.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); elsV.fileInput.click(); } });
+  elsV.fileInput.addEventListener('change', () => { const f = elsV.fileInput.files && elsV.fileInput.files[0]; if(f) handleVideoFile(f); elsV.fileInput.value = ''; });
+  ['dragenter','dragover'].forEach(evt => elsV.dropzone.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); elsV.dropzone.classList.add('drag'); }));
+  ['dragleave','dragend'].forEach(evt => elsV.dropzone.addEventListener(evt, (e) => { e.preventDefault(); elsV.dropzone.classList.remove('drag'); }));
+  elsV.dropzone.addEventListener('drop', (e) => {
+    e.preventDefault(); e.stopPropagation(); elsV.dropzone.classList.remove('drag');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) handleVideoFile(f);
+  });
+  elsV.resetBtn.addEventListener('click', resetVideo);
+  elsV.copyBtn.addEventListener('click', async () => {
+    const txt = videoReportText(); if(!txt) return;
+    const ok = await copyText(txt);
+    toast(ok ? t('toast.copied') : t('toast.copyFail'));
+  });
+  elsV.jsonDlBtn.addEventListener('click', downloadVideoJson);
+  elsV.printBtn.addEventListener('click', () => { window.print(); });
+  elsV.shareBtn.addEventListener('click', () => downloadShareCard('video'));
+  const shareAudioBtn = $('#shareCardBtn'); if(shareAudioBtn) shareAudioBtn.addEventListener('click', () => downloadShareCard('audio'));
+  const shareImageBtn = $('#imgShareCardBtn'); if(shareImageBtn) shareImageBtn.addEventListener('click', () => downloadShareCard('image'));
+  $$('.cmp-add').forEach(btn => btn.addEventListener('click', () => addToCompare(btn.dataset.cmpSlot, btn.dataset.cmpType)));
+  elsC.fillAudio.addEventListener('click', () => fillComparePreset('audio'));
+  elsC.fillImage.addEventListener('click', () => fillComparePreset('image'));
+  elsC.fillVideo.addEventListener('click', () => fillComparePreset('video'));
+  elsC.clearA.addEventListener('click', () => { state.compare.A = null; renderCompare(); });
+  elsC.clearB.addEventListener('click', () => { state.compare.B = null; renderCompare(); });
+  elsC.swapBtn.addEventListener('click', () => { const tmp = state.compare.A; state.compare.A = state.compare.B; state.compare.B = tmp; renderCompare(); });
+  elsC.resetBtn.addEventListener('click', () => { state.compare.A = null; state.compare.B = null; renderCompare(); });
+  elsC.copyBtn.addEventListener('click', async () => {
+    const txt = compareText(); if(!txt) return;
+    const ok = await copyText(txt);
+    toast(ok ? t('toast.cmpCopied') : t('toast.copyFail'));
+  });
 
   /* ======================================================================
      9. Event wiring
@@ -3910,6 +5743,8 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     rzT = setTimeout(() => {
       if(state.mode === 'audio' && state.audio.result) redrawAudioCharts(state.audio.reveal >= 1 ? 1 : state.audio.reveal);
       if(state.mode === 'image' && state.image.result) redrawImageCharts();
+      if(state.mode === 'video' && state.video.result) redrawVideoCharts();
+      if(state.mode === 'compare' && typeof drawCompareChart === 'function') drawCompareChart();
     }, 90);
   });
 
@@ -4056,18 +5891,21 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
   const initialLang = lsGet(LS_LANG, 'ko') === 'en' ? 'en' : 'ko';
   applyLang(initialLang);
   renderHistory();
-  showAudioState('empty'); showImageState('empty');
-  setAudioBusy(false); setImageBusy(false);
+  showAudioState('empty'); showImageState('empty'); showVideoState('empty');
+  setAudioBusy(false); setImageBusy(false); setVideoBusy(false); setCompareBusy(false);
+  renderCompare();
   refreshStatuses();
 
   /* Read-only debug/QA surface (used by the automated QA script). */
   window.__FG_DEBUG__ = {
-    version: '0.2',
+    version: '0.3',
     weights: WEIGHTS,
     imgWeights: IMG_WEIGHTS,
+    vidWeights: VID_WEIGHTS,
     state,
     computeMetrics,
     computeImageMetrics,
+    computePixelForensics,
     captureFramesOffline,
     getSampleBuffer,
     synthNaturalVoice,
@@ -4078,10 +5916,19 @@ async function analyze(endpoint, file) {   // endpoint: "audio" | "image"
     scanImageMetadata,
     buildAudioReport,
     buildImageReport,
+    buildVideoReport,
+    buildVideoDemoFrames,
+    analyzeVideoFrames,
+    renderShareCard,
+    renderOgImageCanvas,
+    downloadShareCard,
+    slotReport,
+    compareText,
+    fillComparePreset,
+    addToCompare,
+    renderCompare,
     t, I18N, applyLang, setMode, renderHistory
   };
-})();
-</script>
 })();
 </script>
 </body>

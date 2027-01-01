@@ -4,7 +4,7 @@
 > Apex Core Industries (에이펙스 코어 인더스트리) 제1호 제품 · 1차 시제품 **v0.2** · 기준일 2027-01-01
 
 - GitHub 저장소: `nec7900/apex-fakeguard`
-- 실서비스(배포) URL: https://apex-fakeguard.vercel.app/ (v0.1 실배포 기준 · **v0.2는 로컬 제작·QA 완료 후 대표 승인 대기**)
+- 실서비스(배포) URL: https://apex-fakeguard.vercel.app/ (**v0.2 실배포 완료** · 2027-01-01 22:21 KST 확인 · 커밋 `56f5a88`)
 
 ---
 
@@ -108,7 +108,7 @@
 | 버전 | 핵심 내용 | 상태 |
 |---|---|---|
 | v0.1 | 브라우저 내 Web Audio FFT 기반 4지표 음성 1차 판별, 마이크, 랜딩·요금·데모 폼 (27개 QA 통과) | ✅ 완성 · Vercel 실배포 (백업: `_backup_v01/`) |
-| **v0.2 (현재)** | **Audio 6지표+스펙트로그램, Image Shield 4지표(ELA·라플라시안·메타·RGB), KR\|EN, 로컬 이력 30건, 복사·JSON·PDF, API Docs 모달** | ✅ 로컬 완성 · **67/67 QA 통과 · 대표 승인 대기** |
+| **v0.2 (현재)** | **Audio 6지표+스펙트로그램, Image Shield 4지표(ELA·라플라시안·메타·RGB), KR\|EN, 로컬 이력 30건, 복사·JSON·PDF, API Docs 모달** | ✅ **Vercel 실배포 완료 (2027-01-01 22:21 KST · 커밋 `56f5a88`) · 67/67 QA · 라이브 스모크 16/16 통과** |
 | v0.3 | 정식 클라우드 AI 판별 모델(스펙트로그램·이미지 분류) + `POST /v2/analyze/audio · image` API 실연동, 계정·팀 좌석 | 계획 |
 | v1.0 | 기업 대시보드, 내선 전화·콜센터 녹음 연동, 실시간 통화 경고, 오탐/미탐 리포트, 보안 인증·계약 체계 | 계획 |
 
@@ -132,9 +132,11 @@ work/ai-company/
         ├── audio/ · screenshots/     # v0.1 픽스처·스크린샷
         ├── run_qa_v2.py              # v0.2 QA 스크립트 (67 시나리오)
         ├── qa_results_v2.json        # v0.2 QA 결과
+        ├── verify_live_v02.py        # v0.2 라이브(Vercel) 스모크 검증 스크립트
+        ├── live_v02_check.json       # 라이브 검증 결과 (16/16 통과)
         ├── audio_v2/                 # v0.2 합성 WAV 픽스처 13종
         ├── images/                   # v0.2 합성 이미지 픽스처 9종
-        └── screenshots_v2/           # v0.2 스크린샷 7종
+        └── screenshots_v2/           # v0.2 스크린샷 7종 + 라이브 화면(live_v02.png)
 ```
 
 ---
@@ -150,6 +152,9 @@ python3 -m http.server 8000 --directory work/ai-company/fakeguard
 
 # QA 재현 (이 컨테이너에서는 Chromium 런타임 라이브러리 경로 지정)
 LD_LIBRARY_PATH=/workspace/build/libs python3 work/ai-company/fakeguard/qa/run_qa_v2.py
+
+# 라이브(Vercel) 배포 검증
+LD_LIBRARY_PATH=/workspace/build/libs python3 work/ai-company/fakeguard/qa/verify_live_v02.py
 ```
 
 - 외부 CDN·폰트·라이브러리를 쓰지 않는 **단일 HTML 파일**이라 오프라인에서도 동작한다.
@@ -171,7 +176,7 @@ LD_LIBRARY_PATH=/workspace/build/libs python3 work/ai-company/fakeguard/qa/run_q
 | 항목 | 상태 | 필요한 것 |
 |---|---|---|
 | v0.2 로컬 제작·QA | ✅ 완료 (67/67) | — |
-| v0.2 GitHub 푸시 (`nec7900/apex-fakeguard`) · Vercel 재배포 (`https://apex-fakeguard.vercel.app/`) | **승인 대기** | 대표 승인 후 메인에서 실행 |
+| v0.2 GitHub 푸시 (`nec7900/apex-fakeguard`) · Vercel 재배포 (`https://apex-fakeguard.vercel.app/`) | ✅ **완료 (2027-01-01 22:21 KST · 커밋 `56f5a88`)** | 라이브 v0.2 서빙 확인 · 라이브 스모크 16/16 통과 (`qa/live_v02_check.json`) |
 | B2B 메일 발송 | 초안 완성 | 발신 이메일·수신처 — 대표 승인 후 발송 |
 | 바이럴 영상 게시 | 대본 완성 | 촬영·편집·SNS 계정 — 대표 승인 |
 | 정식 AI 판별 모델·클라우드 API | v0.3 계획 | API 예산·키 및 백엔드 결정 |

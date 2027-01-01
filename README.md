@@ -4,8 +4,9 @@
 > Apex Core Industries (에이펙스 코어 인더스트리) 제1호 제품 · 1차 시제품 **v0.3** · 기준일 2027-01-01
 
 - GitHub 저장소: `nec7900/apex-fakeguard`
-- 라이브 URL: https://apex-fakeguard.vercel.app/ — **현재 라이브는 v0.2** (2027-01-01 22:21 KST · 커밋 `56f5a88`)
-- **v0.3 상태: 로컬 제작·QA 완료 (63/63) · GitHub 푸시·Vercel 재배포는 대표 승인 대기 (미실행)**
+- 라이브 URL: https://apex-fakeguard.vercel.app/ — **현재 라이브는 v0.3** (2027-01-01 22:47 KST Vercel 배포 완료 · 22:48 KST 라이브 스모크 30/30 · 커밋 `bbf196f`)
+- **v0.3 상태: 실배포 완료** — GitHub `nec7900/apex-fakeguard` main 푸시(커밋 `bbf196f4f90347e363ccab20926b956f48410005`) → Vercel 자동 배포(2027-01-01 22:47:36 KST) → 라이브 검증(2027-01-01 22:48:53 KST · 30/30)
+  - 라이브 검증: `/` HTTP 200 · sha256 `50453253567a46b1bc82486e10a80ac3b87e3c093d41f48378c4041161fadb0c` 로컬 v0.3과 일치 · `/og-image.png` HTTP 200 `image/png` 1200×630 · 헤드리스 스모크 30/30(콘솔/페이지 에러 0, 외부 요청 0)
   - v0.2 백업: `_backup_v02/` (`index.html`, `README.md`, `COMPANY.md`)
 
 ---
@@ -79,7 +80,7 @@
 - Audio·Image·Video 결과 화면의 **공유 카드 저장 (PNG)** 버튼 → Canvas로 **1080×1080** 다크 리포트 카드를 실제 렌더링해 `fakeguard-share-<audio|image|video>-<YYYYMMDD-HHmmss>.png`로 다운로드.
 - 카드 구성: FakeGuard·Apex Core Industries 브랜드 + 일시 + 엔진 표기(AUDIO/IMAGE/VIDEO SHIELD) · **위험도 게이지(0~100%)** · 등급 배지 · 판정 제목 · 입력 파일명 · **핵심 근거 TOP 3**(지표명·값·설명 한 줄) · **한계 문구 박스** · `apex-fakeguard.vercel.app`.
 - 현재 UI 언어(KR/EN)에 맞춰 카드 문구도 함께 전환된다(영문 모드 한글 0자).
-- 링크 미리보기용 **OG 이미지 1200×630**도 `og-image.png`(KR)·`promo/og-image_en.png`(EN)로 생성해 두었다. 배포 시 `index.html`과 같은 폴더에 두면 `https://apex-fakeguard.vercel.app/og-image.png`로 자동 연결된다.
+- 링크 미리보기용 **OG 이미지 1200×630**은 `og-image.png`(KR)·`promo/og-image_en.png`(EN)로 생성했다. `og-image.png`는 v0.3 배포 때 `index.html`과 같은 폴더(저장소 루트)에 올라갔고 `https://apex-fakeguard.vercel.app/og-image.png`로 라이브 연결돼 있다(HTTP 200 · `image/png` · 1200×630 · 921,975B).
 
 ### 2.4 SEO·Open Graph·Twitter Card·파비콘
 
@@ -150,7 +151,7 @@
 |---|---|---|
 | v0.1 | 브라우저 내 Web Audio FFT 기반 4지표 음성 1차 판별, 마이크, 랜딩·요금·데모 폼 (27개 QA) | ✅ 완성 · Vercel 실배포 (백업: `_backup_v01/`) |
 | v0.2 | Audio 6지표+스펙트로그램, Image Shield 4지표(ELA·라플라시안·메타·RGB), KR\|EN, 이력 30건, 복사·JSON·PDF, API Docs (67/67 QA) | ✅ Vercel 실배포 완료 (2027-01-01 22:21 KST · 커밋 `56f5a88`) (백업: `_backup_v02/`) |
-| **v0.3 (현재)** | **Video Shield(키프레임 8~12개·ELA/노이즈/엔트로피/변화량/불일치·타임라인·의심 프레임 스트립·ELA 히트맵·내장 데모 2종), A/B 비교(슬롯·Δ·지표별 바 차트·프리셋), 1080 공유 카드 PNG, SEO/OG/Twitter 메타·OG 이미지, KR\|EN 전면 동기화** | ✅ **로컬 제작·QA 완료 (63/63) · GitHub 푸시·Vercel 재배포는 대표 승인 대기 (미실행)** |
+| **v0.3 (현재)** | **Video Shield(키프레임 8~12개·ELA/노이즈/엔트로피/변화량/불일치·타임라인·의심 프레임 스트립·ELA 히트맵·내장 데모 2종), A/B 비교(슬롯·Δ·지표별 바 차트·프리셋), 1080 공유 카드 PNG, SEO/OG/Twitter 메타·OG 이미지, KR\|EN 전면 동기화** | ✅ **v0.3 실배포 완료 (2027-01-01 22:47 KST Vercel 배포 · 22:48 KST 라이브 스모크 30/30 · 커밋 `bbf196f`) · 로컬 QA 63/63** |
 | v0.4 | 정식 클라우드 AI 딥러닝 판별 모델(스펙트로그램·이미지·프레임 분류) + `POST /v2/analyze/audio · image · video` API 실연동, 계정·팀 좌석 | 계획 |
 | v1.0 | 기업 대시보드, 내선 전화·콜센터 녹음 연동, 실시간 통화 경고, 오탐/미탐 리포트, 보안 인증·계약 체계 | 계획 |
 
@@ -181,12 +182,14 @@ work/ai-company/
         ├── run_qa_v3.py                # v0.3 QA 스크립트 (63 시나리오)
         ├── make_video_fixtures_v3.py   # v0.3 동영상 픽스처 생성기 (ffmpeg VP9, 로컬)
         ├── verify_live_v02.py          # v0.2 라이브(Vercel) 스모크 검증
+        ├── verify_live_v03.py          # v0.3 라이브(Vercel) 스모크 검증 (HTTP·sha256·OG·스모크·스크린샷)
         ├── qa_results.json / qa_results_v2.json / qa_results_v3.json
         ├── live_v02_check.json         # v0.2 라이브 검증 결과 (16/16)
+        ├── live_v03_check.json         # v0.3 라이브 검증 결과 (30/30 · 2027-01-01 22:48:53 KST)
         ├── audio_v2/ · images/         # v0.2 픽스처 (v0.3 회귀에 재사용)
         ├── video_v3/                   # v0.3 동영상 픽스처 (WebM 2종 + 오류용 4종)
         ├── screenshots/ · screenshots_v2/
-        └── screenshots_v3/             # v0.3 스크린샷 15장 + 실제 다운로드 공유 카드 PNG
+        └── screenshots_v3/             # v0.3 스크린샷 15장 + 공유 카드 PNG + 라이브 화면 live_v03.png
 ```
 
 ---
@@ -202,6 +205,9 @@ python3 -m http.server 8000 --directory work/ai-company/fakeguard
 
 # v0.3 QA 재현 (이 컨테이너에서는 Chromium 런타임 라이브러리 경로 지정)
 LD_LIBRARY_PATH=/workspace/build/libs python3 work/ai-company/fakeguard/qa/run_qa_v3.py
+
+# v0.3 라이브(Vercel) 스모크 검증 — HTTP 200·sha256·OG 이미지·4탭 스모크·스크린샷
+LD_LIBRARY_PATH=/workspace/build/libs python3 work/ai-company/fakeguard/qa/verify_live_v03.py
 
 # 동영상 픽스처만 다시 만들기 (ffmpeg 필요)
 python3 work/ai-company/fakeguard/qa/make_video_fixtures_v3.py --force
@@ -227,7 +233,7 @@ python3 work/ai-company/fakeguard/qa/make_video_fixtures_v3.py --force
 | 항목 | 상태 | 필요한 것 |
 |---|---|---|
 | v0.3 로컬 제작·QA | ✅ 완료 (63/63 · 콘솔/페이지 에러 0 · 외부 요청 0) | — |
-| **v0.3 GitHub 푸시 · Vercel 재배포** | ⏳ **대표 승인 대기 — 미실행** (라이브는 아직 v0.2) | 대표 승인. 푸시 대상: `index.html`, `og-image.png`(신규, 같은 폴더), `README.md` 등. 재배포 후 `verify_live_v02.py` 계열 라이브 스모크를 v0.3용으로 재실행 권장 |
+| **v0.3 GitHub 푸시 · Vercel 재배포** | ✅ **v0.3 실배포 완료** — 커밋 `bbf196f` (2027-01-01 22:47:36 KST Vercel 자동 배포 · 22:48:53 KST 라이브 검증 30/30 · 라이브는 v0.3) | — (다음: 홍보 문구 검토·게시 승인) |
 | 홍보 문구·쇼츠 대본 v0.3 | 초안 완성 (`promo/PROMO_KIT.md`) | 대표 검토·승인, 게시 계정·일정 |
 | B2B 메일 발송 | v0.1 초안 (`marketing/launch_pack.md`) | 발신 이메일·수신처 — 대표 승인 후 발송 |
 | 정식 AI 판별 모델·클라우드 API | v0.4 계획 | API 예산·키 및 백엔드 결정 |
